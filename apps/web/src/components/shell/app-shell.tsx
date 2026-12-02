@@ -39,7 +39,7 @@ export function AppShell() {
 
   const onSignOut = () => {
     // The session guard sends the user to a plain /login (no "return to" page).
-    signOut();
+    void signOut();
   };
 
   return (

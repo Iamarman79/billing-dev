@@ -1,9 +1,17 @@
+import { readdirSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { MigrationError, runMigrations } from '../../src/index.js';
 import type { TestDatabase } from '../../src/testing/index.js';
 import { newTestDatabase } from './helpers.js';
 
 const M01A = '20261202120000_m01a_private_schema';
+/** Every migration directory, in apply order. */
+const ALL = readdirSync(new URL('../../prisma/migrations/', import.meta.url), {
+  withFileTypes: true,
+})
+  .filter((e) => e.isDirectory())
+  .map((e) => e.name)
+  .sort();
 
 describe('M01a migration: clean apply (AT-27)', () => {
   let db: TestDatabase;
@@ -21,7 +29,10 @@ describe('M01a migration: clean apply (AT-27)', () => {
         `SELECT migration_name, finished_at IS NOT NULL AS done, rolled_back_at IS NOT NULL AS rolled_back
            FROM billing._prisma_migrations ORDER BY migration_name`,
       );
-      expect(rows.rows).toEqual([{ migration_name: M01A, done: true, rolled_back: false }]);
+      expect(rows.rows).toEqual(
+        ALL.map((migration_name) => ({ migration_name, done: true, rolled_back: false })),
+      );
+      expect(ALL[0]).toBe(M01A);
     } finally {
       await c.end();
     }

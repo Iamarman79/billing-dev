@@ -1,0 +1,12 @@
+✓ |integration| test/integration/identity.test.ts > M01b identity schema > reference data (SRS-005 role matrix + D03) > seeds exactly the four roles
+✓ |integration| test/integration/identity.test.ts > M01b identity schema > reference data (SRS-005 role matrix + D03) > gives ADMIN every permission and keeps audit, team and settings admin-only (D03 #8)
+✓ |integration| test/integration/identity.test.ts > M01b identity schema > reference data (SRS-005 role matrix + D03) > keeps approval, issue and payments away from STAFF and VIEWER
+✓ |integration| test/integration/identity.test.ts > M01b identity schema > reference data (SRS-005 role matrix + D03) > runtime identities cannot change roles or permissions
+✓ |integration| test/integration/identity.test.ts > M01b identity schema > users > are never deleted by the runtime, and emails are unique case-insensitively
+✓ |integration| test/integration/identity.test.ts > M01b identity schema > users > allow only one role per user
+✓ |integration| test/integration/identity.test.ts > M01b identity schema > last active administrator is protected in the database (SR-01.3) > never blocks ordinary updates, even before any administrator exists
+✓ |integration| test/integration/identity.test.ts > M01b identity schema > last active administrator is protected in the database (SR-01.3) > blocks demoting or disabling the only active admin, even through direct SQL
+✓ |integration| test/integration/identity.test.ts > M01b identity schema > last active administrator is protected in the database (SR-01.3) > allows it once another active admin exists
+✓ |integration| test/integration/identity.test.ts > M01b identity schema > invitations > allow one pending invitation per email and require lower-case emails
+✓ |integration| test/integration/identity.test.ts > M01b identity schema > audit log is append-only (SR-10.1; AT-21) > the API and worker can append; nobody can change or remove entries
+✓ |integration| test/integration/identity.test.ts > M01b identity schema > audit log is append-only (SR-10.1; AT-21) > requires an actor for USER events and valid action names

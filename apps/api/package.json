@@ -5,22 +5,27 @@
   "description": "Authoritative HTTP API (Express). IMP-01 scope: health/readiness probes only.",
   "type": "module",
   "scripts": {
-    "dev": "tsx watch --env-file-if-exists=../../.local/db.env --conditions=@billing/source src/server.ts",
+    "dev": "tsx watch --env-file-if-exists=../../.local/db.env --env-file-if-exists=../../.local/supabase.env --conditions=@billing/source src/server.ts",
     "build": "tsc -p tsconfig.build.json",
-    "start": "node --env-file-if-exists=../../.local/db.env dist/server.js",
+    "start": "node --env-file-if-exists=../../.local/db.env --env-file-if-exists=../../.local/supabase.env dist/server.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run",
-    "clean": "rm -rf dist"
+    "test": "vitest run --project unit",
+    "clean": "rm -rf dist",
+    "test:integration": "vitest run --project integration",
+    "admin:bootstrap": "tsx --env-file-if-exists=../../.local/db.env --env-file-if-exists=../../.local/supabase.env --conditions=@billing/source src/cli/bootstrap-admin.ts"
   },
   "dependencies": {
     "@billing/database": "workspace:*",
     "@billing/shared": "workspace:*",
     "@billing/validation": "workspace:*",
+    "@supabase/auth-js": "2.119.2",
     "express": "5.3.0",
+    "jose": "6.2.18",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/express": "5.0.6",
+    "@types/pg": "8.23.1",
     "@types/supertest": "7.2.1",
     "supertest": "7.3.2",
     "tsx": "4.23.15"

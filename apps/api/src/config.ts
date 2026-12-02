@@ -21,6 +21,14 @@ export interface ApiConfig {
   readonly corsOrigins: readonly string[];
   /** HMAC secret for pagination cursors (IMP-03). Random per process in development. */
   readonly cursorSecret: string;
+  /** Supabase project URL (IMP-06). Absent in development → API v1 stays fail-closed. */
+  readonly supabaseUrl?: string;
+  /** Supabase secret key, server only (invitations, deactivation, MFA reset). */
+  readonly supabaseSecretKey?: string;
+  /** Public web origin; invitation links land on `${webAppUrl}/invite`. */
+  readonly webAppUrl: string;
+  /** Base64 32-byte key for field encryption (bank accounts, IMP-08). Server only. */
+  readonly dataEncryptionKey?: string;
 }
 
 export class ConfigError extends Error {
@@ -72,6 +80,73 @@ export function parseCorsOrigins(raw: string | undefined, production: boolean): 
   });
 }
 
+function parseSupabaseUrl(raw: string | undefined, production: boolean): string | undefined {
+  const value = raw?.trim().replace(/\/+$/, '') ?? '';
+  if (value === '') {
+    if (production) throw new ConfigError('SUPABASE_URL is required in production');
+    return undefined;
+  }
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    throw new ConfigError('SUPABASE_URL must be an absolute URL');
+  }
+  if (
+    url.protocol !== 'https:' &&
+    !(url.hostname === '127.0.0.1' || url.hostname === 'localhost')
+  ) {
+    throw new ConfigError('SUPABASE_URL must use https');
+  }
+  if (url.pathname !== '/' || url.hostname === 'supabase.com') {
+    throw new ConfigError(
+      'SUPABASE_URL must be the project API URL (https://<project-ref>.supabase.co), not a dashboard link',
+    );
+  }
+  return url.origin;
+}
+
+function parseSecretKey(raw: string | undefined, production: boolean): string | undefined {
+  const value = raw?.trim() ?? '';
+  if (value === '') {
+    if (production) throw new ConfigError('SUPABASE_SECRET_KEY is required in production');
+    return undefined;
+  }
+  if (value.startsWith('sb_publishable_')) {
+    throw new ConfigError('SUPABASE_SECRET_KEY must be a secret key, not the publishable key');
+  }
+  return value;
+}
+
+function parseDataKey(raw: string | undefined, production: boolean): string | undefined {
+  const value = raw?.trim() ?? '';
+  if (value === '') {
+    if (production) throw new ConfigError('DATA_ENCRYPTION_KEY is required in production');
+    return undefined;
+  }
+  if (Buffer.from(value, 'base64').length !== 32) {
+    throw new ConfigError('DATA_ENCRYPTION_KEY must be 32 bytes, base64-encoded');
+  }
+  return value;
+}
+
+function parseWebAppUrl(raw: string | undefined, production: boolean): string {
+  const value = raw?.trim().replace(/\/+$/, '') ?? '';
+  if (value === '') {
+    if (production) throw new ConfigError('WEB_APP_URL is required in production');
+    return 'http://127.0.0.1:5173';
+  }
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    throw new ConfigError('WEB_APP_URL must be an absolute URL');
+  }
+  if (production && url.protocol !== 'https:')
+    throw new ConfigError('WEB_APP_URL must use https in production');
+  return url.origin;
+}
+
 function cursorSecret(raw: string | undefined, production: boolean): string {
   const value = raw?.trim() ?? '';
   if (value === '') {
@@ -80,6 +155,10 @@ function cursorSecret(raw: string | undefined, production: boolean): string {
   }
   if (value.length < 32) throw new ConfigError('API_CURSOR_SECRET must be at least 32 characters');
   return value;
+}
+
+function optional<K extends string>(key: K, value: string | undefined): Partial<Record<K, string>> {
+  return value === undefined ? {} : ({ [key]: value } as Record<K, string>);
 }
 
 /**
@@ -100,5 +179,9 @@ export function loadApiConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
     ...(databaseUrl === undefined ? {} : { databaseUrl }),
     corsOrigins: parseCorsOrigins(env.API_CORS_ORIGINS, production),
     cursorSecret: cursorSecret(env.API_CURSOR_SECRET, production),
+    webAppUrl: parseWebAppUrl(env.WEB_APP_URL, production),
+    ...optional('supabaseUrl', parseSupabaseUrl(env.SUPABASE_URL, production)),
+    ...optional('supabaseSecretKey', parseSecretKey(env.SUPABASE_SECRET_KEY, production)),
+    ...optional('dataEncryptionKey', parseDataKey(env.DATA_ENCRYPTION_KEY, production)),
   };
 }

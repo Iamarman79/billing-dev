@@ -6,7 +6,7 @@
 set -u
 REPO=$1; C=$2
 rm -rf $C; mkdir -p $C
-(cd $REPO && git ls-files -co --exclude-standard | grep -v '^docs/baseline/' | rsync -a --files-from=- . $C/)
+(cd $REPO && git ls-files -co --exclude-standard | grep -v '^docs/baseline/' | while IFS= read -r f; do [ -e "$f" ] && print -r -- "$f"; done | rsync -a --files-from=- . $C/)
 cd $C
 git init -q && git add -A && git -c user.name=verify -c user.email=verify@example.invalid commit -qm "clean-clone snapshot"
 export LOCAL_DB_PORT=54339

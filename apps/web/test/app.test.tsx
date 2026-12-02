@@ -4,7 +4,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { RouterProvider, createMemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { buildRoutes } from '../src/app/router.js';
+import { buildRoutes, deliveredPaths } from '../src/app/router.js';
 import {
   type Role,
   SCREENS,
@@ -12,6 +12,7 @@ import {
   canAccess,
   screensInScope,
 } from '../src/app/screens.js';
+import { ReauthProvider } from '../src/app/reauth.js';
 import { SessionProvider, fixtureSession } from '../src/app/session.js';
 import { safeNext } from '../src/pages/login-page.js';
 
@@ -21,7 +22,9 @@ function renderApp(path: string, role: Role | null, scope: ReleaseScope = 'mvp')
   render(
     <QueryClientProvider client={client}>
       <SessionProvider initial={role === null ? null : fixtureSession(role)}>
-        <RouterProvider router={router} />
+        <ReauthProvider>
+          <RouterProvider router={router} />
+        </ReauthProvider>
       </SessionProvider>
     </QueryClientProvider>,
   );
@@ -204,7 +207,7 @@ describe('no fake live totals', () => {
 
   it('no placeholder screen shows a number or currency amount', async () => {
     for (const target of screensInScope('v1').filter(
-      (s) => s.access !== 'public' && s.id !== 'S-03',
+      (s) => s.access !== 'public' && s.id !== 'S-03' && !deliveredPaths.has(s.path),
     )) {
       renderApp(urlFor(target.path), 'ADMIN', 'v1');
       const main = await screen.findByRole('main');

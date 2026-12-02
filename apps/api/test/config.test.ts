@@ -8,6 +8,10 @@ const PROD = {
   APP_ENV: 'production',
   DATABASE_URL: PROD_DB,
   API_CURSOR_SECRET: 'x'.repeat(32),
+  SUPABASE_URL: 'https://abcdefghijklmnopqrst.supabase.co',
+  SUPABASE_SECRET_KEY: 'sb_secret_test_only_value', // gitleaks:allow
+  WEB_APP_URL: 'https://app.example.test',
+  DATA_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString('base64'),
 };
 
 describe('API config', () => {
@@ -22,6 +26,7 @@ describe('API config', () => {
       appEnv: 'local',
       corsOrigins: [],
       cursorSecret: cfg.cursorSecret,
+      webAppUrl: 'http://127.0.0.1:5173',
     });
     expect(cfg.cursorSecret.length).toBeGreaterThanOrEqual(32);
   });
@@ -80,5 +85,31 @@ describe('API config', () => {
     expect(loadApiConfig({ ...PROD, APP_ENV: 'staging' }).appEnv).toBe('staging');
     expect(() => loadApiConfig({ APP_ENV: 'production' })).toThrow(/NODE_ENV=production/);
     expect(loadApiConfig({ APP_ENV: 'test' }).appEnv).toBe('test');
+  });
+
+  it('validates Supabase settings (IMP-06)', () => {
+    expect(loadApiConfig(PROD).supabaseUrl).toBe('https://abcdefghijklmnopqrst.supabase.co');
+    for (const missing of ['SUPABASE_URL', 'SUPABASE_SECRET_KEY', 'WEB_APP_URL'] as const) {
+      expect(() => loadApiConfig({ ...PROD, [missing]: '' })).toThrow(new RegExp(missing));
+    }
+    // The dashboard link is a common copy-paste mistake.
+    expect(() =>
+      loadApiConfig({
+        ...PROD,
+        SUPABASE_URL: 'https://supabase.com/dashboard/project/abcdefghijklmnopqrst',
+      }),
+    ).toThrow(/project API URL/);
+    expect(() => loadApiConfig({ ...PROD, SUPABASE_URL: 'http://abc.supabase.co' })).toThrow(
+      /https/,
+    );
+    expect(() => loadApiConfig({ ...PROD, SUPABASE_SECRET_KEY: 'sb_publishable_abc' })).toThrow(
+      /not the publishable key/,
+    );
+    expect(() => loadApiConfig({ ...PROD, WEB_APP_URL: 'http://app.example.test' })).toThrow(
+      /https/,
+    );
+    expect(
+      loadApiConfig({ SUPABASE_URL: 'https://abcdefghijklmnopqrst.supabase.co/' }).supabaseUrl,
+    ).toBe('https://abcdefghijklmnopqrst.supabase.co');
   });
 });

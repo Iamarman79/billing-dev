@@ -27,7 +27,12 @@ test('production builds have no test sign-in: every protected page goes to sign-
   page,
 }) => {
   await page.goto('/login');
-  await expect(page.getByText('Sign-in is not available yet')).toBeVisible();
+  // Either the real sign-in form (Supabase configured) or the "not configured" notice.
+  await expect(
+    page
+      .getByRole('button', { name: 'Sign in' })
+      .or(page.getByText('Sign-in is not available yet')),
+  ).toBeVisible();
   await expect(page.getByText(/sign in as a test user/i)).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Administrator' })).toHaveCount(0);
   for (const path of ['/dashboard', '/invoices', '/settings/company', '/dev/components']) {

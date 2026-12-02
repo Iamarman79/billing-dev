@@ -3,7 +3,7 @@
 set -u
 REPO=$1; C=$2; NB=$3
 rm -rf $C; mkdir -p $C
-(cd $REPO && git ls-files -co --exclude-standard | grep -v '^docs/baseline/' | rsync -a --files-from=- . $C/)
+(cd $REPO && git ls-files -co --exclude-standard | grep -v '^docs/baseline/' | while IFS= read -r f; do [ -e "$f" ] && print -r -- "$f"; done | rsync -a --files-from=- . $C/)
 cd $C
 echo "## V0 environment"; date -u +%FT%TZ; uname -sm; echo "files: $(find . -type f | wc -l | tr -d ' ')"
 echo "## V2 engine check (system Node $(/opt/homebrew/bin/node -v))"

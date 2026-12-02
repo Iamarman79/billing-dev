@@ -1,0 +1,310 @@
+import { z } from 'zod';
+import { currencyCode, isoDate } from './primitives.js';
+import { contracts } from './registry.js';
+import { GSTIN_MESSAGES, gstinProblem, isGstStateCode } from './tax-ids.js';
+
+/** Company, registration, bank, numbering and readiness contracts (IMP-08; SR-02.1). */
+
+const text = (max: number) => z.string().trim().min(1).max(max);
+const optionalText = (max: number) => z.string().trim().max(max).optional();
+export const countryCode = z.string().regex(/^[A-Z]{2}$/, 'Use a 2-letter country code, e.g. IN');
+
+export const gstin = z
+  .string()
+  .trim()
+  .transform((v) => v.toUpperCase())
+  .superRefine((v, ctx) => {
+    const problem = gstinProblem(v);
+    if (problem !== null)
+      ctx.addIssue({
+        code: 'custom',
+        message: GSTIN_MESSAGES[problem],
+        params: { reason: problem },
+      });
+  });
+
+export const PostalAddress = z
+  .strictObject({
+    line1: text(200),
+    line2: optionalText(200),
+    city: text(100),
+    stateCode: optionalText(32),
+    postcode: optionalText(20),
+    country: countryCode,
+  })
+  .register(contracts, { id: 'PostalAddress' });
+
+export const CompanyVersionInput = z
+  .strictObject({
+    legalName: text(200),
+    displayName: optionalText(200),
+    address: PostalAddress,
+    country: countryCode,
+    email: z.email().max(254).optional(),
+    phone: optionalText(40),
+    website: optionalText(200),
+  })
+  .register(contracts, { id: 'CompanyVersionInput', description: 'Saves the editable draft.' });
+
+export const CompanyVersion = z
+  .strictObject({
+    id: z.uuid(),
+    version: z.int(),
+    status: z.enum(['DRAFT', 'PUBLISHED']),
+    legalName: z.string(),
+    displayName: z.string().nullable(),
+    address: PostalAddress,
+    country: z.string(),
+    email: z.string().nullable(),
+    phone: z.string().nullable(),
+    website: z.string().nullable(),
+    updatedAt: z.iso.datetime(),
+    publishedAt: z.iso.datetime().nullable(),
+  })
+  .register(contracts, { id: 'CompanyVersion' });
+
+export const CompanySettings = z
+  .strictObject({
+    timezone: z.string(),
+    baseCurrency: z.string(),
+    revision: z.int(),
+    current: CompanyVersion.nullable(),
+    draft: CompanyVersion.nullable(),
+  })
+  .register(contracts, { id: 'CompanySettings' });
+
+export const CompanySettingsUpdate = z
+  .strictObject({
+    timezone: z
+      .string()
+      .regex(/^[A-Za-z_]+(\/[A-Za-z_+-]+)*$/)
+      .max(64),
+    baseCurrency: currencyCode,
+    expectedRevision: z.int().min(1),
+  })
+  .register(contracts, { id: 'CompanySettingsUpdate' });
+
+export const Currency = z
+  .strictObject({ code: z.string(), name: z.string(), minorUnits: z.int(), enabled: z.boolean() })
+  .register(contracts, { id: 'Currency' });
+export const CurrencyUpdate = z
+  .strictObject({ enabled: z.boolean() })
+  .register(contracts, { id: 'CurrencyUpdate' });
+
+export const TaxRegistrationInput = z
+  .strictObject({
+    registrationKey: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^[A-Z0-9][A-Z0-9_-]{0,63}$/, 'Letters, digits, - and _ only'),
+    label: text(100),
+    jurisdiction: z.enum(['IN_GST', 'UNREGISTERED']),
+    taxId: gstin.optional(),
+    stateCode: z.string().trim().optional(),
+    country: countryCode,
+    validFrom: isoDate,
+    validTo: isoDate.optional(),
+  })
+  .superRefine((v, ctx) => {
+    if (v.jurisdiction === 'IN_GST') {
+      if (v.taxId === undefined)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['taxId'],
+          message: 'GSTIN is required for a GST registration',
+        });
+      if (v.stateCode === undefined || !isGstStateCode(v.stateCode)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['stateCode'],
+          message: 'Enter the 2-digit GST state code',
+        });
+      } else if (v.taxId !== undefined && !v.taxId.startsWith(v.stateCode)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['stateCode'],
+          message: 'The state code must match the GSTIN’s first two digits',
+        });
+      }
+    } else if (v.taxId !== undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['taxId'],
+        message: 'An unregistered supplier has no GSTIN',
+      });
+    }
+    if (v.validTo !== undefined && v.validTo < v.validFrom) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['validTo'],
+        message: 'Must be on or after the start date',
+      });
+    }
+  })
+  .register(contracts, { id: 'TaxRegistrationInput' });
+
+export const TaxRegistration = z
+  .strictObject({
+    id: z.uuid(),
+    registrationKey: z.string(),
+    label: z.string(),
+    jurisdiction: z.enum(['IN_GST', 'UNREGISTERED']),
+    taxId: z.string().nullable(),
+    stateCode: z.string().nullable(),
+    country: z.string(),
+    status: z.enum(['DRAFT', 'APPROVED', 'RETIRED']),
+    validFrom: z.string(),
+    validTo: z.string().nullable(),
+    revision: z.int(),
+  })
+  .register(contracts, { id: 'TaxRegistration' });
+
+export const RegistrationAction = z
+  .strictObject({ expectedRevision: z.int().min(1), validTo: isoDate.optional() })
+  .register(contracts, { id: 'RegistrationAction' });
+
+export const BankAccountInput = z
+  .strictObject({
+    label: text(100),
+    holder: text(200),
+    bankName: text(200),
+    /** Digits only, 6–20; stored encrypted and never returned (BSD-006 §06). */
+    accountNumber: z
+      .string()
+      .trim()
+      .regex(/^[0-9]{6,20}$/, 'Enter 6–20 digits'),
+    ifsc: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^[A-Z]{4}0[A-Z0-9]{6}$/, 'Enter a valid IFSC, e.g. HDFC0001234')
+      .optional(),
+    swift: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$/, 'Enter a valid SWIFT/BIC')
+      .optional(),
+    currency: currencyCode,
+  })
+  .refine((v) => v.ifsc !== undefined || v.swift !== undefined, {
+    path: ['ifsc'],
+    error: 'Enter an IFSC or a SWIFT code',
+  })
+  .register(contracts, { id: 'BankAccountInput' });
+
+export const BankAccount = z
+  .strictObject({
+    id: z.uuid(),
+    label: z.string(),
+    holder: z.string(),
+    bankName: z.string(),
+    maskedAccount: z.string(),
+    ifsc: z.string().nullable(),
+    swift: z.string().nullable(),
+    currency: z.string(),
+    active: z.boolean(),
+    revision: z.int(),
+  })
+  .register(contracts, {
+    id: 'BankAccount',
+    description: 'Account number is never returned, only masked.',
+  });
+
+export const BankAccountUpdate = z
+  .strictObject({ active: z.boolean(), expectedRevision: z.int().min(1) })
+  .register(contracts, { id: 'BankAccountUpdate' });
+
+export const DOCUMENT_TYPES = ['INVOICE', 'CREDIT_NOTE', 'RECEIPT', 'QUOTATION'] as const;
+
+/** Indian financial year label, e.g. 2026-27. */
+export const financialYear = z
+  .string()
+  .regex(/^[0-9]{4}-[0-9]{2}$/, 'Use the form 2026-27')
+  .refine(
+    (v) => (Number(v.slice(0, 4)) + 1) % 100 === Number(v.slice(5)),
+    'The years must be consecutive, e.g. 2026-27',
+  );
+
+/** GST invoice numbers: at most 16 characters of letters, digits, '-' and '/'. */
+export const GST_NUMBER_MAX_LENGTH = 16;
+
+export function formatDocumentNumber(prefix: string, value: number, padding: number): string {
+  return `${prefix}${String(value).padStart(padding, '0')}`;
+}
+
+export function documentNumberProblem(
+  prefix: string,
+  value: number,
+  padding: number,
+): string | null {
+  const number = formatDocumentNumber(prefix, value, padding);
+  if (!/^[A-Za-z0-9/-]+$/.test(number)) return 'Only letters, digits, - and / are allowed';
+  if (number.length > GST_NUMBER_MAX_LENGTH)
+    return `Numbers must be at most ${String(GST_NUMBER_MAX_LENGTH)} characters (e.g. ${number} is ${String(number.length)})`;
+  return null;
+}
+
+const prefix = z
+  .string()
+  .trim()
+  .max(20)
+  .regex(/^[A-Za-z0-9/-]*$/, 'Only letters, digits, - and /');
+const padding = z.int().min(1).max(10);
+
+export const SequenceInput = z
+  .strictObject({
+    registrationId: z.uuid(),
+    documentType: z.enum(DOCUMENT_TYPES),
+    financialYear,
+    prefix,
+    padding,
+    nextValue: z.int().min(1).max(9_999_999_999).optional(),
+  })
+  .superRefine((v, ctx) => {
+    const problem = documentNumberProblem(
+      v.prefix,
+      Math.max(v.nextValue ?? 1, 10 ** (v.padding - 1)),
+      v.padding,
+    );
+    if (problem !== null) ctx.addIssue({ code: 'custom', path: ['prefix'], message: problem });
+  })
+  .register(contracts, { id: 'SequenceInput' });
+
+export const SequenceUpdate = z
+  .strictObject({
+    prefix: prefix.optional(),
+    padding: padding.optional(),
+    nextValue: z.int().min(1).optional(),
+    expectedRevision: z.int().min(1),
+  })
+  .register(contracts, {
+    id: 'SequenceUpdate',
+    description: 'next_value may only increase (no number reuse).',
+  });
+
+export const Sequence = z
+  .strictObject({
+    id: z.uuid(),
+    registrationId: z.uuid(),
+    registrationLabel: z.string(),
+    documentType: z.enum(DOCUMENT_TYPES),
+    financialYear: z.string(),
+    prefix: z.string(),
+    padding: z.int(),
+    nextValue: z.int(),
+    nextNumber: z.string(),
+    revision: z.int(),
+  })
+  .register(contracts, { id: 'Sequence' });
+
+export const Readiness = z
+  .strictObject({
+    ready: z.boolean(),
+    blockers: z.array(z.strictObject({ code: z.string(), message: z.string(), fixAt: z.string() })),
+  })
+  .register(contracts, {
+    id: 'Readiness',
+    description: 'Missing legal configuration blocks issuing (IMP-08).',
+  });

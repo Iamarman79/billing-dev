@@ -3,8 +3,8 @@ import { cn } from '../../lib/cn.js';
 
 export interface FormFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   readonly label: string;
-  readonly hint?: string;
-  readonly error?: string;
+  readonly hint?: string | undefined;
+  readonly error?: string | undefined;
 }
 
 /**

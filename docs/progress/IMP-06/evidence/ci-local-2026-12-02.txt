@@ -1,0 +1,88 @@
+# pnpm ci:local — final run 2026-12-02 on branch feature/imp-06-07-identity (all jobs)
+==> quality: install (frozen lockfile)
+✓ Lockfile passes supply-chain policies
+· Lockfile is up to date, resolution step is skipped
+==> quality: lint, format, typecheck, unit + contract tests
+packages/shared test:  Test Files  2 passed (2)
+packages/shared test:       Tests  8 passed (8)
+packages/validation test:  Test Files  1 passed (1)
+packages/validation test:       Tests  26 passed (26)
+database test:  Test Files  2 passed (2)
+database test:       Tests  16 passed (16)
+apps/worker test:  Test Files  3 passed (3)
+apps/worker test:       Tests  11 passed (11)
+apps/api test:  Test Files  4 passed (4)
+apps/api test:       Tests  52 passed (52)
+apps/web test:  Test Files  4 passed (4)
+apps/web test:       Tests  111 passed (111)
+==> quality: production build
+apps/web build: ✓ 2524 modules transformed.
+apps/web build: ✓ built in 455ms
+==> quality: public bundle guard
+PASS  3 public web files contain no dev-only code or secrets
+==> integration: PostgreSQL 17
+ Test Files  6 passed (6)
+      Tests  54 passed (54)
+ Test Files  1 passed (1)
+      Tests  22 passed (22)
+==> e2e: browser tests (dev build)
+  ✓   2 [mobile-320] › e2e/identity.spec.ts:96:3 › Team: accessible, reflows at 320px, shows data (5.9s)
+  ✓   1 [mobile-320] › e2e/identity.spec.ts:96:3 › Activity: accessible, reflows at 320px, shows data (5.9s)
+  ✓   4 [mobile-320] › e2e/identity.spec.ts:109:1 › invite dialog is keyboard operable and returns focus when closed (6.9s)
+  ✓   6 [mobile-320] › e2e/keyboard.spec.ts:65:3 › keyboard navigation at 320px (IMP-04 acceptance; UX-12) › every focusable control is at least 24×24 CSS px (WCAG 2.2 target size) (2.7s)
+  ✓   3 [mobile-320] › e2e/identity.spec.ts:127:1 › sign-in, recovery and two-step pages are accessible (10.1s)
+  ✓   8 [mobile-320] › e2e/shell.spec.ts:22:5 › public entry screens › /login: accessible and reflows (3.3s)
+  ✓   9 [mobile-320] › e2e/shell.spec.ts:22:5 › public entry screens › /invite: accessible and reflows (3.0s)
+  ✓   5 [mobile-320] › e2e/keyboard.spec.ts:7:3 › keyboard navigation at 320px (IMP-04 acceptance; UX-12) › skip link, drawer navigation with focus trap, and focus restore (5.8s)
+  ✓  10 [mobile-320] › e2e/shell.spec.ts:22:5 › public entry screens › /recover: accessible and reflows (2.5s)
+  ✓  11 [mobile-320] › e2e/shell.spec.ts:22:5 › public entry screens › /system-status: accessible and reflows (2.9s)
+  ✓  12 [mobile-320] › e2e/shell.spec.ts:33:5 › protected screens (administrator) › /dashboard: accessible, reflows, no invented amounts (3.8s)
+  ✓  13 [mobile-320] › e2e/shell.spec.ts:33:5 › protected screens (administrator) › /invoices: accessible, reflows, no invented amounts (3.8s)
+  ✓  14 [mobile-320] › e2e/shell.spec.ts:33:5 › protected screens (administrator) › /invoices/new: accessible, reflows, no invented amounts (3.7s)
+  ✓  15 [mobile-320] › e2e/shell.spec.ts:33:5 › protected screens (administrator) › /invoices/00000000-0000-4000-8000-000000000001: accessible, reflows, no invented amounts (3.3s)
+  ✓  16 [mobile-320] › e2e/shell.spec.ts:33:5 › protected screens (administrator) › /invoices/00000000-0000-4000-8000-000000000001/edit: accessible, reflows, no invented amounts (3.1s)
+  ✓  17 [mobile-320] › e2e/shell.spec.ts:33:5 › protected screens (administrator) › /invoices/00000000-0000-4000-8000-000000000001/review: accessible, reflows, no invented amounts (3.4s)
+  ✓  18 [mobile-320] › e2e/shell.spec.ts:33:5 › protected screens (administrator) › /payments: accessible, reflows, no invented amounts (2.9s)
+  ✓  19 [mobile-320] › e2e/shell.spec.ts:33:5 › protected screens (administrator) › /clients: accessible, reflows, no invented amounts (3.2s)
+  ✓  20 [mobile-320] › e2e/shell.spec.ts:33:5 › protected screens (administrator) › /services: accessible, reflows, no invented amounts (3.0s)
+  ✓  21 [mobile-320] › e2e/shell.spec.ts:33:5 › protected screens (administrator) › /settings/company: accessible, reflows, no invented amounts (3.4s)
+  ✓  22 [mobile-320] › e2e/shell.spec.ts:33:5 › protected screens (administrator) › /settings/tax: accessible, reflows, no invented amounts (3.2s)
+  ✓  23 [mobile-320] › e2e/shell.spec.ts:33:5 › protected screens (administrator) › /settings/numbering: accessible, reflows, no invented amounts (3.1s)
+  ✓  24 [mobile-320] › e2e/shell.spec.ts:44:1 › a viewer is denied an admin screen without seeing its content (2.2s)
+  ✓  25 [mobile-320] › e2e/shell.spec.ts:51:1 › signing out returns to sign-in and protects pages again (2.2s)
+  ✓  26 [desktop-1440] › e2e/identity.spec.ts:96:3 › Team: accessible, reflows at 320px, shows data (4.0s)
+  ✓  27 [desktop-1440] › e2e/identity.spec.ts:96:3 › Activity: accessible, reflows at 320px, shows data (4.1s)
+  ✓  32 [desktop-1440] › e2e/keyboard.spec.ts:86:3 › desktop sidebar › is visible, groups links, and collapses to an icon rail with accessible names (2.5s)
+  ✓  28 [desktop-1440] › e2e/identity.spec.ts:109:1 › invite dialog is keyboard operable and returns focus when closed (6.0s)
+  ✓  33 [desktop-1440] › e2e/shell.spec.ts:22:5 › public entry screens › /login: accessible and reflows (3.8s)
+  ✓  34 [desktop-1440] › e2e/shell.spec.ts:22:5 › public entry screens › /invite: accessible and reflows (2.7s)
+  ✓  35 [desktop-1440] › e2e/shell.spec.ts:22:5 › public entry screens › /recover: accessible and reflows (2.7s)
+  ✓  29 [desktop-1440] › e2e/identity.spec.ts:127:1 › sign-in, recovery and two-step pages are accessible (7.3s)
+  ✓  36 [desktop-1440] › e2e/shell.spec.ts:22:5 › public entry screens › /system-status: accessible and reflows (2.4s)
+  ✓  37 [desktop-1440] › e2e/shell.spec.ts:33:5 › protected screens (administrator) › /dashboard: accessible, reflows, no invented amounts (3.2s)
+  ✓  38 [desktop-1440] › e2e/shell.spec.ts:33:5 › protected screens (administrator) › /invoices: accessible, reflows, no invented amounts (3.4s)
+  ✓  39 [desktop-1440] › e2e/shell.spec.ts:33:5 › protected screens (administrator) › /invoices/new: accessible, reflows, no invented amounts (3.1s)
+  ✓  40 [desktop-1440] › e2e/shell.spec.ts:33:5 › protected screens (administrator) › /invoices/00000000-0000-4000-8000-000000000001: accessible, reflows, no invented amounts (3.3s)
+  ✓  41 [desktop-1440] › e2e/shell.spec.ts:33:5 › protected screens (administrator) › /invoices/00000000-0000-4000-8000-000000000001/edit: accessible, reflows, no invented amounts (3.0s)
+  ✓  42 [desktop-1440] › e2e/shell.spec.ts:33:5 › protected screens (administrator) › /invoices/00000000-0000-4000-8000-000000000001/review: accessible, reflows, no invented amounts (2.8s)
+  ✓  43 [desktop-1440] › e2e/shell.spec.ts:33:5 › protected screens (administrator) › /payments: accessible, reflows, no invented amounts (2.9s)
+  ✓  44 [desktop-1440] › e2e/shell.spec.ts:33:5 › protected screens (administrator) › /clients: accessible, reflows, no invented amounts (2.9s)
+  ✓  45 [desktop-1440] › e2e/shell.spec.ts:33:5 › protected screens (administrator) › /services: accessible, reflows, no invented amounts (2.7s)
+  ✓  46 [desktop-1440] › e2e/shell.spec.ts:33:5 › protected screens (administrator) › /settings/company: accessible, reflows, no invented amounts (2.8s)
+  ✓  47 [desktop-1440] › e2e/shell.spec.ts:33:5 › protected screens (administrator) › /settings/tax: accessible, reflows, no invented amounts (2.8s)
+  ✓  48 [desktop-1440] › e2e/shell.spec.ts:33:5 › protected screens (administrator) › /settings/numbering: accessible, reflows, no invented amounts (2.7s)
+  ✓  49 [desktop-1440] › e2e/shell.spec.ts:44:1 › a viewer is denied an admin screen without seeing its content (2.0s)
+  ✓  50 [desktop-1440] › e2e/shell.spec.ts:51:1 › signing out returns to sign-in and protects pages again (1.8s)
+  3 skipped
+  47 passed (48.8s)
+==> e2e: production build + security headers
+  ✓  1 [chromium] › e2e-prod/production-build.spec.ts:3:1 › the production build runs under the production CSP with no console errors (295ms)
+  ✓  2 [chromium] › e2e-prod/production-build.spec.ts:26:1 › production builds have no test sign-in: every protected page goes to sign-in (368ms)
+  2 passed (2.4s)
+==> secrets: gitleaks
+[90m10:10PM[0m [32mINF[0m [1mno leaks found[0m
+[90m10:10PM[0m [32mINF[0m [1mno leaks found[0m
+PASS  no secrets found
+==> dependencies: audit
+No known vulnerabilities found
+ALL CI CHECKS PASSED

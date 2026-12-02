@@ -32,6 +32,7 @@
     "db:migrate:dev": "pnpm --filter @billing/database db:migrate:dev",
     "db:seed:test": "pnpm --filter @billing/database db:seed:test",
     "db:reset:local": "pnpm --filter @billing/database db:reset:local",
+    "admin:bootstrap": "pnpm --filter @billing/api admin:bootstrap",
     "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test",
     "clean": "pnpm -r clean"
   },

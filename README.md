@@ -5,22 +5,18 @@ specifications (PRD-001, TRD-002, WFD-003, UXD-004, SRS-005, BSD-006, IMP-007) a
 [`docs/baseline/`](docs/baseline/). Delivery status is tracked in [`TASKS.md`](TASKS.md)
 and [`PROJECT_STATUS.md`](PROJECT_STATUS.md).
 
-> **Status:** Sprint 1 foundation implemented, awaiting review:
->
-> - IMP-01: workspace
-> - IMP-02: database
-> - IMP-03: API contracts
-> - IMP-04: UI shell
-> - IMP-05: CI and environments
->
-> There are no financial features, business tables or real sign-in yet. Do not use with
-> real client data.
+> **Status:** Sprint 1 (IMP-01 to IMP-05) committed and awaiting review. IMP-06/07
+> (identity: real sign-in, MFA, team, audit) and IMP-08 to IMP-10 (company settings,
+> tax registrations, bank accounts, numbering, clients and services) implemented and
+> awaiting review; IMP-08 templates are not built. There are no invoicing features yet.
+> Do not use with real client data.
 
 ## Repository layout
 
 ```
 apps/
-  web/       React + Vite + Tailwind app shell: S-01–S-17 routes (placeholders), role-gated
+  web/       React + Vite + Tailwind app: sign-in, team, activity, clients, services and
+             settings screens; other S-01–S-17 routes are role-gated placeholders
   api/       Express API: health, /api/v1 contracts, auth gate (fail closed), error envelope
   worker/    Background worker: runner loop and health server (no jobs yet)
 packages/
@@ -105,28 +101,29 @@ not run the `node` it found at all, usually a broken Homebrew keg. Check `node -
 
 Run all commands from the repository root.
 
-| Command                           | What it does                                                                                                                     |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm install --frozen-lockfile`  | Installs exactly what `pnpm-lock.yaml` records. Use this in CI and on fresh clones.                                              |
-| `pnpm dev`                        | Builds `packages/*`, then runs web, API and worker in watch mode.                                                                |
-| `pnpm check`                      | Lint, format check, typecheck and unit tests for every workspace. Run before every PR.                                           |
-| `pnpm build`                      | Production build of every workspace in dependency order (`dist/`).                                                               |
-| `pnpm start`                      | Runs the built output: API, worker, and web via `vite preview`.                                                                  |
-| `pnpm smoke`                      | With the system running: 11 plain PASS/FAIL/WARN checks of API, worker, database and website (read-only).                        |
-| `pnpm test:integration`           | Database integration tests against a private, throwaway PostgreSQL 17 (about 15 s).                                              |
-| `pnpm db:up`                      | Creates/starts the **local** dev database (`.local/`, port 54329), provisions roles, applies migrations, writes `.local/db.env`. |
-| `pnpm db:down` / `pnpm db:status` | Stops it (data kept) / shows its state and applied migrations.                                                                   |
-| `pnpm db:migrate:dev`             | Applies pending migrations. Local/test databases only.                                                                           |
-| `pnpm db:seed:test`               | Applies synthetic fixtures. Refuses any database not marked `local`/`test`.                                                      |
-| `pnpm db:reset:local`             | Drops and rebuilds the local dev database (migrate + seed). Local cluster only.                                                  |
-| `pnpm test:e2e`                   | Browser tests at 320px and 1440px: keyboard, reflow, axe accessibility, role gating (Playwright).                                |
-| `pnpm test:e2e:prod`              | After `pnpm build`: the production web build under production security headers.                                                  |
-| `pnpm check:bundle`               | After `pnpm build`: the public web bundle contains no dev-only code or secrets.                                                  |
-| `pnpm contracts:generate`         | Regenerates `docs/contracts/openapi.v1.json`; a test fails if it is stale.                                                       |
-| `pnpm scan:secrets`               | gitleaks scan of committable files and git history (`brew install gitleaks`).                                                    |
-| `pnpm ci:local`                   | Runs every CI job locally, in CI order. Run it before opening a PR.                                                              |
-| `pnpm format`                     | Applies Prettier formatting.                                                                                                     |
-| `pnpm clean`                      | Removes build output.                                                                                                            |
+| Command                                            | What it does                                                                                                                     |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm install --frozen-lockfile`                   | Installs exactly what `pnpm-lock.yaml` records. Use this in CI and on fresh clones.                                              |
+| `pnpm dev`                                         | Builds `packages/*`, then runs web, API and worker in watch mode.                                                                |
+| `pnpm check`                                       | Lint, format check, typecheck and unit tests for every workspace. Run before every PR.                                           |
+| `pnpm build`                                       | Production build of every workspace in dependency order (`dist/`).                                                               |
+| `pnpm start`                                       | Runs the built output: API, worker, and web via `vite preview`.                                                                  |
+| `pnpm smoke`                                       | With the system running: 11 plain PASS/FAIL/WARN checks of API, worker, database and website (read-only).                        |
+| `pnpm test:integration`                            | Database integration tests against a private, throwaway PostgreSQL 17 (about 15 s).                                              |
+| `pnpm db:up`                                       | Creates/starts the **local** dev database (`.local/`, port 54329), provisions roles, applies migrations, writes `.local/db.env`. |
+| `pnpm db:down` / `pnpm db:status`                  | Stops it (data kept) / shows its state and applied migrations.                                                                   |
+| `pnpm db:migrate:dev`                              | Applies pending migrations. Local/test databases only.                                                                           |
+| `pnpm db:seed:test`                                | Applies synthetic fixtures. Refuses any database not marked `local`/`test`.                                                      |
+| `pnpm db:reset:local`                              | Drops and rebuilds the local dev database (migrate + seed). Local cluster only.                                                  |
+| `pnpm test:e2e`                                    | Browser tests at 320px and 1440px: keyboard, reflow, axe accessibility, role gating (Playwright).                                |
+| `pnpm test:e2e:prod`                               | After `pnpm build`: the production web build under production security headers.                                                  |
+| `pnpm check:bundle`                                | After `pnpm build`: the public web bundle contains no dev-only code or secrets.                                                  |
+| `pnpm contracts:generate`                          | Regenerates `docs/contracts/openapi.v1.json`; a test fails if it is stale.                                                       |
+| `pnpm scan:secrets`                                | gitleaks scan of committable files and git history (`brew install gitleaks`).                                                    |
+| `pnpm ci:local`                                    | Runs every CI job locally, in CI order. Run it before opening a PR.                                                              |
+| `pnpm admin:bootstrap -- --email <e> --name "<n>"` | One-time: invites an initial administrator (refuses once an admin is active; re-run resends).                                    |
+| `pnpm format`                                      | Applies Prettier formatting.                                                                                                     |
+| `pnpm clean`                                       | Removes build output.                                                                                                            |
 
 `pnpm check` includes the API contract tests (IMP-03). Browser tests need Chromium once:
 `pnpm --filter @billing/web exec playwright install chromium`.
@@ -174,7 +171,9 @@ Every variable is optional for local development, and the defaults are safe. See
 variables. They do not load `.env`, with two exceptions:
 
 - The API and worker `dev`/`start` scripts load `.local/db.env` if it exists. `pnpm db:up`
-  writes that file with local connection strings. Real environment variables always win.
+  writes that file with local connection strings and a local `DATA_ENCRYPTION_KEY`
+  (encrypts bank account numbers; required in production, from the secret store). Real
+  environment variables always win.
 - Vite loads `VITE_*` / `WEB_*` from a root `.env` for the web app.
 
 ### Database identities (IMP-02)
@@ -208,6 +207,19 @@ git-ignored.
 | `API_CURSOR_SECRET`  | API         | Secret for signing pagination cursors, at least 32 characters. Required in production. |
 | `VITE_RELEASE_SCOPE` | Web         | `mvp` (default) hides P1 screens; `v1` shows them.                                     |
 | `VITE_APP_ENV`       | Web         | Environment badge in the header, e.g. `staging` or `preview`.                          |
+
+### Sign-in (IMP-06/07)
+
+Real sign-in uses **Supabase Auth**: invite-only, with MFA required for Administrator and
+Finance. Locally, put the project's values in `.local/supabase.env` (git-ignored):
+
+- `SUPABASE_URL`: the `https://<ref>.supabase.co` API URL, not the dashboard link;
+- `SUPABASE_PUBLISHABLE_KEY`;
+- `SUPABASE_SECRET_KEY`: server only.
+
+The API and the Vite dev server read the file automatically. Only the URL and the
+publishable key reach the browser. Step-by-step first-admin setup:
+[docs/guides/IMP-06-07-explained-simply.md](docs/guides/IMP-06-07-explained-simply.md).
 
 ## Logging and request IDs
 
@@ -245,7 +257,9 @@ the API and worker (`render.yaml`). See
 New to the project or not technical? Read
 [docs/guides/IMP-01-explained-simply.md](docs/guides/IMP-01-explained-simply.md) and
 [docs/guides/IMP-02-explained-simply.md](docs/guides/IMP-02-explained-simply.md) and
-[docs/guides/IMP-03-04-05-explained-simply.md](docs/guides/IMP-03-04-05-explained-simply.md).
+[docs/guides/IMP-03-04-05-explained-simply.md](docs/guides/IMP-03-04-05-explained-simply.md),
+[docs/guides/IMP-06-07-explained-simply.md](docs/guides/IMP-06-07-explained-simply.md)
+and [docs/guides/IMP-08-10-explained-simply.md](docs/guides/IMP-08-10-explained-simply.md).
 
 ## Contributing
 

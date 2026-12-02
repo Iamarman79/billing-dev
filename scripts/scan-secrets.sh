@@ -8,7 +8,9 @@ ROOT=$(git rev-parse --show-toplevel)
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 cd "$ROOT"
-git ls-files -co --exclude-standard -z | rsync -a --from0 --files-from=- . "$WORK/"
+# Only files that exist (a tracked file deleted in the working tree is skipped).
+git ls-files -co --exclude-standard | while IFS= read -r f; do [ -e "$f" ] && printf '%s\n' "$f"; done \
+  | rsync -a --files-from=- . "$WORK/"
 cp .gitleaks.toml "$WORK/" 2>/dev/null || true
 echo "Scanning $(git ls-files -co --exclude-standard | wc -l | tr -d ' ') files for secrets…"
 gitleaks dir "$WORK" --config .gitleaks.toml --no-banner --redact --exit-code 1

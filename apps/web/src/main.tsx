@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { RouterProvider, createBrowserRouter } from 'react-router';
 import { RELEASE_SCOPE } from './app/release.js';
 import { buildRoutes } from './app/router.js';
+import { ReauthProvider } from './app/reauth.js';
 import { SessionProvider } from './app/session.js';
 import './styles.css';
 
@@ -38,7 +39,9 @@ createRoot(root).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <SessionProvider>
-        <RouterProvider router={router} />
+        <ReauthProvider>
+          <RouterProvider router={router} />
+        </ReauthProvider>
       </SessionProvider>
     </QueryClientProvider>
   </StrictMode>,

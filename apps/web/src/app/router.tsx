@@ -2,7 +2,17 @@ import { type ReactNode, useEffect } from 'react';
 import { Navigate, type RouteObject, useLocation } from 'react-router';
 import { AppShell } from '../components/shell/app-shell.js';
 import { DashboardPage } from '../pages/dashboard-page.js';
-import { EntryPlaceholder } from '../pages/entry-placeholder.js';
+import { ActivityPage } from '../pages/activity-page.js';
+import { ClientDetailPage } from '../pages/clients/client-detail-page.js';
+import { ClientsPage } from '../pages/clients/clients-page.js';
+import { ServicesPage } from '../pages/services/services-page.js';
+import { CompanySettingsPage } from '../pages/settings/company-settings-page.js';
+import { NumberingSettingsPage } from '../pages/settings/numbering-settings-page.js';
+import { TaxSettingsPage } from '../pages/settings/tax-settings-page.js';
+import { InvitePage } from '../pages/invite-page.js';
+import { MfaPage } from '../pages/mfa-page.js';
+import { RecoverPage } from '../pages/recover-page.js';
+import { TeamPage } from '../pages/team-page.js';
 import { ForbiddenPage, NotFoundPage } from '../pages/forbidden-page.js';
 import { LoginPage, safeNext } from '../pages/login-page.js';
 import { ScreenPlaceholder } from '../pages/screen-placeholder.js';
@@ -18,9 +28,20 @@ function useDocumentTitle(title: string): void {
 
 /** Route guard 1: a session is required; otherwise go to sign-in and come back after. */
 export function RequireSession(props: { children: ReactNode }) {
-  const { session, signedOut } = useSession();
+  const { session, status, signedOut } = useSession();
   const location = useLocation();
-  if (session === null) {
+  if (status === 'loading') {
+    return (
+      <p role="status" className="p-6 text-muted-foreground">
+        Loading…
+      </p>
+    );
+  }
+  if (status === 'needsMfa') {
+    const next = `${location.pathname}${location.search}`;
+    return <Navigate to={`/mfa?next=${encodeURIComponent(next)}`} replace />;
+  }
+  if (session === null || status === 'signedOut') {
     if (signedOut) return <Navigate to="/login" replace />;
     const next = `${location.pathname}${location.search}`;
     return <Navigate to={`/login?next=${encodeURIComponent(next)}`} replace />;
@@ -42,13 +63,38 @@ function PublicRoute(props: { title: string; children: ReactNode }) {
 }
 
 function LoginRoute() {
-  const { session } = useSession();
+  const { status } = useSession();
   const location = useLocation();
   useDocumentTitle('Sign in');
   // Already signed in (including right after signing in): continue to the requested page.
   const next = safeNext(new URLSearchParams(location.search).get('next'));
-  return session === null ? <LoginPage /> : <Navigate to={next} replace />;
+  if (status === 'signedIn') return <Navigate to={next} replace />;
+  if (status === 'needsMfa')
+    return <Navigate to={`/mfa?next=${encodeURIComponent(next)}`} replace />;
+  return <LoginPage />;
 }
+
+/** Real screens delivered so far; everything else is a placeholder. */
+function screenElement(screen: Screen): ReactNode {
+  if (screen.id === 'S-03') return <DashboardPage screen={screen} />;
+  if (screen.id === 'S-15') return <TeamPage />;
+  if (screen.id === 'S-16') return <ActivityPage />;
+  const page = REAL_SCREENS[screen.path];
+  if (page !== undefined) return page();
+  return <ScreenPlaceholder screen={screen} />;
+}
+
+/** Routes with a delivered screen (IMP-10); the rest render ScreenPlaceholder. */
+const REAL_SCREENS: Record<string, () => ReactNode> = {
+  '/clients': () => <ClientsPage />,
+  '/clients/:clientId': () => <ClientDetailPage />,
+  '/services': () => <ServicesPage />,
+  '/settings/company': () => <CompanySettingsPage />,
+  '/settings/tax': () => <TaxSettingsPage />,
+  '/settings/numbering': () => <NumberingSettingsPage />,
+};
+
+export const deliveredPaths: ReadonlySet<string> = new Set(Object.keys(REAL_SCREENS));
 
 function NotFoundRoute() {
   useDocumentTitle('Page not found');
@@ -70,10 +116,18 @@ export function buildRoutes(
       path: screen.path,
       element: (
         <PublicRoute title={screen.title}>
-          <EntryPlaceholder screen={screen} />
+          {screen.path === '/invite' ? <InvitePage /> : <RecoverPage />}
         </PublicRoute>
       ),
     })),
+    {
+      path: '/mfa',
+      element: (
+        <PublicRoute title="Two-step verification">
+          <MfaPage />
+        </PublicRoute>
+      ),
+    },
     {
       path: '/system-status',
       element: (
@@ -93,15 +147,7 @@ export function buildRoutes(
         { path: '/settings', element: <Navigate to="/settings/company" replace /> },
         ...protectedScreens.map((screen) => ({
           path: screen.path,
-          element: (
-            <RequireRole screen={screen}>
-              {screen.id === 'S-03' ? (
-                <DashboardPage screen={screen} />
-              ) : (
-                <ScreenPlaceholder screen={screen} />
-              )}
-            </RequireRole>
-          ),
+          element: <RequireRole screen={screen}>{screenElement(screen)}</RequireRole>,
         })),
         ...(options.devRoutes ?? []),
         { path: '*', element: <NotFoundRoute /> },

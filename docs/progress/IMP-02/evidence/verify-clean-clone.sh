@@ -6,7 +6,7 @@
 set -u
 REPO=$1; C=$2
 rm -rf $C; mkdir -p $C
-(cd $REPO && git ls-files -co --exclude-standard | grep -v '^docs/baseline/' | rsync -a --files-from=- . $C/)
+(cd $REPO && git ls-files -co --exclude-standard | grep -v '^docs/baseline/' | while IFS= read -r f; do [ -e "$f" ] && print -r -- "$f"; done | rsync -a --files-from=- . $C/)
 cd $C
 export LOCAL_DB_PORT=54339
 echo "## V0 environment"; date -u +%FT%TZ; uname -sm; echo "node $(node -v), pnpm $(pnpm -v)"; echo "files: $(find . -type f | wc -l | tr -d ' ')"

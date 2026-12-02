@@ -38,6 +38,12 @@ services:
         generateValue: true
       - key: API_CORS_ORIGINS # exact staging web origin(s), https only
         sync: false
+      - key: SUPABASE_URL # https://<staging-project-ref>.supabase.co (IMP-06)
+        sync: false
+      - key: SUPABASE_SECRET_KEY # sb_secret_… of the STAGING project; server only
+        sync: false
+      - key: WEB_APP_URL # staging web origin; invitation links land on /invite
+        sync: false
 
   - type: worker
     name: billing-worker-staging

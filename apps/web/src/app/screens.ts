@@ -191,6 +191,15 @@ export const SCREENS: readonly Screen[] = [
     nav: { group: 'Directory', label: 'Clients', icon: 'clients' },
   },
   {
+    id: 'S-04',
+    path: '/clients/:clientId',
+    title: 'Client details',
+    summary: 'Contacts, addresses, tax details and archive state for one client.',
+    access: ALL,
+    phase: 'P0',
+    deliveredBy: 'IMP-10',
+  },
+  {
     id: 'S-05',
     path: '/services',
     title: 'Services',
@@ -243,8 +252,9 @@ export const SCREENS: readonly Screen[] = [
   {
     id: 'S-17',
     path: '/settings/tax',
-    title: 'Tax and FX settings',
-    summary: 'Approved tax profiles and exchange-rate sources with effective dates.',
+    title: 'Tax and currencies',
+    summary:
+      'GST registrations (draft, approved, retired) and the currencies you invoice in. Exchange-rate sources arrive with multi-currency invoicing.',
     access: ADMIN,
     phase: 'P0',
     deliveredBy: 'IMP-10',

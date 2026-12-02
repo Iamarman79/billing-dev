@@ -18,10 +18,35 @@ const productionHeaders = Object.fromEntries(
     .map((h) => [h.key, h.value]),
 );
 
+// Local development (IMP-07): expose ONLY the public Supabase values from
+// .local/supabase.env to the browser. The secret key is never read into the bundle.
+function loadLocalSupabasePublicEnv(): void {
+  let text: string;
+  try {
+    text = readFileSync(new URL('../../.local/supabase.env', import.meta.url), 'utf8');
+  } catch {
+    return;
+  }
+  const value = (key: string) =>
+    /^([A-Z_]+)=(.*)$/m
+      .exec(text.split('\n').find((l) => l.startsWith(`${key}=`)) ?? '')?.[2]
+      ?.trim();
+  const url = value('SUPABASE_URL');
+  const publishable = value('SUPABASE_PUBLISHABLE_KEY');
+  if (process.env.VITE_SUPABASE_URL === undefined && url) process.env.VITE_SUPABASE_URL = url;
+  if (
+    process.env.VITE_SUPABASE_PUBLISHABLE_KEY === undefined &&
+    publishable?.startsWith('sb_publishable_')
+  ) {
+    process.env.VITE_SUPABASE_PUBLISHABLE_KEY = publishable;
+  }
+}
+
 // Resolve workspace packages from TypeScript source during dev/build/test.
 const SOURCE_CONDITION = '@billing/source';
 
 export default defineConfig(({ mode }) => {
+  if (mode !== 'test') loadLocalSupabasePublicEnv();
   const env = loadEnv(mode, '../..', ['WEB_', 'VITE_']);
   const apiTarget = env.WEB_API_PROXY_TARGET || 'http://127.0.0.1:3000';
   // Dev/preview only: same-origin proxy to the API so no CORS is needed locally.

@@ -14,7 +14,12 @@ import express, {
   Router,
 } from 'express';
 import { ApiError, malformed } from './http/api-error.js';
-import { type Authenticator, requireAuth } from './http/auth.js';
+import {
+  type Authenticator,
+  type PrincipalLoader,
+  type TokenVerifier,
+  requireAuth,
+} from './http/auth.js';
 import { apiSecurityHeaders, corsAllowlist, requireJsonBody } from './http/middleware.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -32,8 +37,14 @@ export interface AppOptions {
   readonly version: string;
   readonly logger: Logger;
   readonly readinessChecks?: readonly ReadinessCheck[];
-  /** Bearer-token verifier (IMP-06). Absent → every protected route is 401 (fail closed). */
+  /** Single-step authenticator (tests). Absent with no verifier → every route is 401. */
   readonly authenticator?: Authenticator;
+  /** IMP-06: verifies Supabase access tokens. */
+  readonly verifyToken?: TokenVerifier;
+  /** IMP-06: loads the ACTIVE internal user for a verified identity. */
+  readonly loadPrincipal?: PrincipalLoader;
+  /** Roles that must use MFA (D03 #5). */
+  readonly mfaRoles?: readonly string[];
   /** Exact browser origins allowed to call the API cross-origin (SR-X01). */
   readonly corsOrigins?: readonly string[];
   /** Secret for signing pagination cursors. */
@@ -149,7 +160,18 @@ export function createApp(options: AppOptions): Express {
 
   // Everything else is authenticated before routing, so unauthenticated callers cannot
   // learn which resources or routes exist (SRS §15 "consistent policy").
-  v1.use(requireAuth(options.authenticator));
+  v1.use(
+    requireAuth({
+      ...(options.authenticator === undefined ? {} : { authenticator: options.authenticator }),
+      ...(options.verifyToken === undefined ? {} : { verifyToken: options.verifyToken }),
+      ...(options.loadPrincipal === undefined ? {} : { loadPrincipal: options.loadPrincipal }),
+      mfaRoles: options.mfaRoles ?? [],
+      // Invitation acceptance runs before an internal user exists.
+      allowUnprovisioned: (path) => path === '/invitations/accept',
+      // Reachable before MFA so the client can discover that MFA is required.
+      mfaExempt: (path) => path === '/me' || path === '/invitations/accept',
+    }),
+  );
   v1.use(requireJsonBody);
   v1.use(express.json({ limit: options.bodyLimit ?? '256kb', strict: true }));
   options.routes?.(v1, {

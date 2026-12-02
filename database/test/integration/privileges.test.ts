@@ -10,6 +10,7 @@ const RUNTIME = ['api', 'worker', 'support'] as const;
 interface Manifest {
   schemaUsage: string[];
   relations: Record<string, Record<string, string[]>>;
+  columns?: Record<string, Record<string, Record<string, string[]>>>;
 }
 const manifest = JSON.parse(
   readFileSync(new URL('../../grants.manifest.json', import.meta.url), 'utf8'),
@@ -192,6 +193,37 @@ describe('privileges match the reviewed grants manifest (SR-X01/X03)', () => {
         ((actual[row.relation] ??= {})[row.grantee] ??= []).push(row.privilege_type);
       }
       expect(actual).toEqual(manifest.relations);
+    } finally {
+      await admin.end();
+    }
+  });
+
+  it('grants no column privileges beyond those listed in grants.manifest.json', async () => {
+    const admin = await db.connect('admin');
+    try {
+      const r = await admin.query<{
+        relation: string;
+        grantee: string;
+        privilege_type: string;
+        column: string;
+      }>(
+        `SELECT c.relname AS relation,
+                CASE WHEN a.grantee = 0 THEN 'PUBLIC' ELSE pg_get_userbyid(a.grantee) END AS grantee,
+                a.privilege_type, att.attname AS column
+           FROM pg_attribute att
+           JOIN pg_class c ON c.oid = att.attrelid
+           JOIN pg_namespace n ON n.oid = c.relnamespace,
+                aclexplode(att.attacl) a
+          WHERE n.nspname = 'billing' AND att.attacl IS NOT NULL AND a.grantee <> c.relowner
+          ORDER BY 1, 2, 3, 4`,
+      );
+      const actual: Record<string, Record<string, Record<string, string[]>>> = {};
+      for (const row of r.rows) {
+        (((actual[row.relation] ??= {})[row.grantee] ??= {})[row.privilege_type] ??= []).push(
+          row.column,
+        );
+      }
+      expect(actual).toEqual(manifest.columns ?? {});
     } finally {
       await admin.end();
     }

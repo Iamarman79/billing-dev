@@ -11,6 +11,8 @@ const FORBIDDEN = [
   ['dev component catalogue', /Component catalogue|\/dev\/components/],
   ['server-only variable names', /DATABASE_URL|DIRECT_URL|API_CURSOR_SECRET|SUPABASE_SERVICE_ROLE/],
   ['private key material', /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
+  ['Supabase secret key', /sb_secret_[A-Za-z0-9_-]{8,}|service_role/],
+  ['server-only Supabase variable', /SUPABASE_SECRET_KEY/],
   ['database connection string', /postgres(?:ql)?:\/\/[^"'\s]+:[^"'\s]+@/],
   ['source map reference', /sourceMappingURL=/],
 ];

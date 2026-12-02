@@ -9,9 +9,22 @@ export const ERROR_CATALOG = {
   MALFORMED_REQUEST: { status: 400, message: 'The request could not be read.' },
   AUTH_REQUIRED: { status: 401, message: 'Authentication is required.' },
   FORBIDDEN: { status: 403, message: 'You do not have permission to perform this action.' },
+  // IMP-06 (D03 #5, #9): the client must complete MFA / re-enter credentials, then retry.
+  MFA_REQUIRED: { status: 403, message: 'Two-step verification is required for your role.' },
+  REAUTHENTICATION_REQUIRED: {
+    status: 403,
+    message: 'Please confirm your identity again to continue.',
+  },
   NOT_FOUND: { status: 404, message: 'Resource not found.' },
   REVISION_CONFLICT: { status: 409, message: 'The record was changed by someone else.' },
   ALLOCATION_CONFLICT: { status: 409, message: 'The balance changed; review and try again.' },
+  // IMP-06 (SR-01.3): at least one active administrator must remain.
+  LAST_ADMIN_PROTECTED: {
+    status: 409,
+    message: 'At least one active administrator must remain.',
+  },
+  // IMP-06: invitation expired, revoked, already used or not for this account.
+  INVITATION_UNAVAILABLE: { status: 409, message: 'This invitation is no longer valid.' },
   IDEMPOTENCY_MISMATCH: {
     status: 409,
     message: 'This idempotency key was already used with a different request.',

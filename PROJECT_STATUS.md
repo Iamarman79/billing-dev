@@ -6,7 +6,7 @@ _Last updated: 2026-12-02. Source of truth for tasks: [TASKS.md](TASKS.md)._
 
 | Item           | Status                                                                                                                          |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Phase          | Sprint 1: Foundation & delivery skeleton (E01)                                                                                  |
+| Phase          | Sprint 2: Identity, settings & directory (E02); Sprint 1 committed (`e2ea075`)                                                  |
 | Gate           | **G0 (build-ready) not met**: IMP-01–05 implemented and verified locally; all await review; IMP-05 blocked on provider accounts |
 | Overall health | On track for Sprint 1. No live data, environments or deployments exist.                                                         |
 | Production use | **Not authorized.** No financial functionality exists.                                                                          |
@@ -20,6 +20,16 @@ _Last updated: 2026-12-02. Source of truth for tasks: [TASKS.md](TASKS.md)._
 | IMP-03 | Implemented: verified locally, awaiting review        | `@billing/validation` (Zod 4), `/api/v1` with fail-closed auth gate, error envelope, signed cursors, OpenAPI 3.1 + drift test; 25 contract tests. [Report](docs/progress/IMP-03/completion-report.md)                       |
 | IMP-04 | Implemented: verified locally, awaiting review        | Tailwind tokens, shadcn-style components, app shell, S-01–17 gated placeholders, dev-only test users; 103 UI tests + 43 browser tests (axe, 320px keyboard). [Report](docs/progress/IMP-04/completion-report.md)            |
 | IMP-05 | Implemented: verified locally; **blocked** (accounts) | CI workflow (5 jobs, SHA-pinned), gitleaks, environment separation (APP_ENV = DB marker), Render/Vercel staging config, spike. `pnpm ci:local` passes in a clean clone. [Report](docs/progress/IMP-05/completion-report.md) |
+
+## Sprint 2 progress
+
+| Task   | Status                                                       | Notes                                                                                                                                                                                                                                                                          |
+| ------ | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| IMP-06 | Implemented: verified locally, awaiting review               | M01b identity/access/audit; Supabase ES256 verification; per-request active-user check; MFA (Admin/Finance); 60-minute re-auth; last-admin guard (API + DB); 22 API + 12 DB integration tests; live Supabase check passed. [Report](docs/progress/IMP-06/completion-report.md) |
+| IMP-07 | Implemented: verified locally; manual sign-in test pending   | Sign in, MFA, invitation, recovery, Team, Activity; 111 UI + 49 browser tests. [Report](docs/progress/IMP-07/completion-report.md)                                                                                                                                             |
+| IMP-08 | Partially implemented: verified locally; templates not built | Versioned company details (draft → immutable published), GST registrations (checksum, approve/retire, no overlaps), encrypted bank accounts (masked only), currencies, forward-only GST-safe numbering, readiness check. [Report](docs/progress/IMP-08/completion-report.md)   |
+| IMP-09 | Implemented: verified locally, awaiting review               | Clients, contacts, addresses, services, categories: search, keyset paging, duplicate warning, revisions, archive (no delete). [Report](docs/progress/IMP-09/completion-report.md)                                                                                              |
+| IMP-10 | Implemented: verified locally; manual test pending           | S-04 clients + details, S-05 services, S-17 company/tax/numbering, pickers; `ci:local` passes: 259 unit, 107 integration, 63 browser. [Report](docs/progress/IMP-10/completion-report.md)                                                                                      |
 
 ## What exists today
 
@@ -39,6 +49,10 @@ _Last updated: 2026-12-02. Source of truth for tasks: [TASKS.md](TASKS.md)._
   offer synthetic test users, which production builds do not contain.
 - CI and environment configuration (IMP-05): written and verified locally, **not yet run
   on GitHub or deployed**.
+- Identity (IMP-06/07): real sign-in with MFA, Team and Activity screens.
+- Settings and directory (IMP-08 to IMP-10): company details, tax registrations, bank
+  accounts, currencies and numbering; clients, contacts, addresses, services and
+  categories. Still **no invoicing**.
 
 ## Pending approvals
 
@@ -52,17 +66,20 @@ _Last updated: 2026-12-02. Source of truth for tasks: [TASKS.md](TASKS.md)._
 | 6   | IMP-02 code review, including the **mandatory** review of M01a grants/roles; ADR-0002 | Engineering lead       |
 | 7   | Database provisioning runbook (draft) before any Supabase project is provisioned      | Engineering lead + Ops |
 | 8   | QA validation of the isolated fixture lifecycle (IMP-007 §06)                         | QA                     |
+| 9   | IMP-08 **templates** scope: build now, or move to document generation (IMP-18/19)     | Product + Engineering  |
+| 10  | IMP-08 migration/grants review (mandatory); encryption-key handling per environment   | Engineering lead       |
+| 11  | Numbering format and yearly restart (D02); readiness rules                            | Finance                |
 
-## Open decisions (IMP-007 §18). None are recorded as approved.
+## Decisions (IMP-007 §18)
 
-| ID  | Decision                                                          | Owner               | Due    |
-| --- | ----------------------------------------------------------------- | ------------------- | ------ |
-| D01 | GST/IRP, export/LUT, rates, rounding, FX                          | Finance             | S1–3   |
-| D02 | Numbering/backdating, credits/cancellation, TDS/refund, reversals | Finance             | S2–6   |
-| D03 | Maker-checker, record visibility, privileged MFA/recovery         | Product             | S1–2   |
-| D04 | Legal name/logo, bank details, template approval                  | Brand               | S2–4   |
-| D05 | Provider plan/region, email/domain, retention, migration          | Ops                 | S1, S7 |
-| D06 | Staffing, capacity, budget, gate dates                            | Product/engineering | **S1** |
+| ID  | Decision                                                                                                                                       | Owner               | Due    |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | ------ |
+| D01 | GST/IRP, export/LUT, rates, rounding, FX                                                                                                       | Finance             | S1–3   |
+| D02 | Numbering/backdating, credits/cancellation, TDS/refund, reversals                                                                              | Finance             | S2–6   |
+| D03 | Maker-checker, record visibility, privileged MFA/recovery — **DECIDED 2026-12-02** ([record](docs/decisions/D03-identity-access-decisions.md)) | Product             | S1–2   |
+| D04 | Legal name/logo, bank details, template approval                                                                                               | Brand               | S2–4   |
+| D05 | Provider plan/region, email/domain, retention, migration                                                                                       | Ops                 | S1, S7 |
+| D06 | Staffing, capacity, budget, gate dates                                                                                                         | Product/engineering | **S1** |
 
 ## Risks and issues
 

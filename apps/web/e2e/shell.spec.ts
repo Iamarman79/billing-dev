@@ -12,8 +12,6 @@ const ADMIN_ROUTES = [
   '/payments',
   '/clients',
   '/services',
-  '/team',
-  '/audit',
   '/settings/company',
   '/settings/tax',
   '/settings/numbering',

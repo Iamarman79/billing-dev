@@ -17,3 +17,13 @@ export function PageHeader(props: { title: string; meta?: ReactNode; action?: Re
     </div>
   );
 }
+
+/** Screen id + one-line purpose, as page meta (screen ids are referenced in tests/docs). */
+export function ScreenMeta(props: { id: string; children: ReactNode }) {
+  return (
+    <span className="flex flex-wrap gap-x-2">
+      <span>{props.id}</span>
+      <span>{props.children}</span>
+    </span>
+  );
+}

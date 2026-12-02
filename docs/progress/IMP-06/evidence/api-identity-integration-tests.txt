@@ -1,0 +1,22 @@
+✓ |integration| test/integration/identity.test.ts > identity, team and audit API (IMP-06) > bootstrap and invitation acceptance (SR-01.1) > bootstrap invites the first administrators only while no active admin exists
+✓ |integration| test/integration/identity.test.ts > identity, team and audit API (IMP-06) > bootstrap and invitation acceptance (SR-01.1) > bootstrap can renew an open admin invitation while no admin is active (expired links)
+✓ |integration| test/integration/identity.test.ts > identity, team and audit API (IMP-06) > bootstrap and invitation acceptance (SR-01.1) > an invitation is single use
+✓ |integration| test/integration/identity.test.ts > identity, team and audit API (IMP-06) > bootstrap and invitation acceptance (SR-01.1) > a verified identity without an invitation gets nothing
+✓ |integration| test/integration/identity.test.ts > identity, team and audit API (IMP-06) > MFA for privileged roles (D03 #5) > admins without a second factor can only read /me
+✓ |integration| test/integration/identity.test.ts > identity, team and audit API (IMP-06) > team management (admins only; D03 #7, #9) > requires a sign-in within the last 60 minutes for changes
+✓ |integration| test/integration/identity.test.ts > identity, team and audit API (IMP-06) > team management (admins only; D03 #7, #9) > invites a person, sends the email after commit, and refuses duplicates
+✓ |integration| test/integration/identity.test.ts > identity, team and audit API (IMP-06) > team management (admins only; D03 #7, #9) > reports an unsent invitation honestly when the email provider fails
+✓ |integration| test/integration/identity.test.ts > identity, team and audit API (IMP-06) > team management (admins only; D03 #7, #9) > the invitation is bound to the invited account (email and provider id)
+✓ |integration| test/integration/identity.test.ts > identity, team and audit API (IMP-06) > team management (admins only; D03 #7, #9) > the invitation email must match the signed-in account
+✓ |integration| test/integration/identity.test.ts > identity, team and audit API (IMP-06) > team management (admins only; D03 #7, #9) > non-admins are denied team and audit access, and the denial is audited (SR-10.1)
+✓ |integration| test/integration/identity.test.ts > identity, team and audit API (IMP-06) > team management (admins only; D03 #7, #9) > expired and revoked invitations cannot be accepted
+✓ |integration| test/integration/identity.test.ts > identity, team and audit API (IMP-06) > roles, deactivation and the last administrator (SR-01.3; AT-01) > changes a role with optimistic concurrency
+✓ |integration| test/integration/identity.test.ts > identity, team and audit API (IMP-06) > roles, deactivation and the last administrator (SR-01.3; AT-01) > a promoted user must now use MFA, immediately
+✓ |integration| test/integration/identity.test.ts > identity, team and audit API (IMP-06) > roles, deactivation and the last administrator (SR-01.3; AT-01) > protects the last active administrator
+✓ |integration| test/integration/identity.test.ts > identity, team and audit API (IMP-06) > roles, deactivation and the last administrator (SR-01.3; AT-01) > a deactivated user is denied immediately, even with a still-valid token (AT-01)
+✓ |integration| test/integration/identity.test.ts > identity, team and audit API (IMP-06) > roles, deactivation and the last administrator (SR-01.3; AT-01) > reactivation restores access and unblocks sign-in
+✓ |integration| test/integration/identity.test.ts > identity, team and audit API (IMP-06) > roles, deactivation and the last administrator (SR-01.3; AT-01) > only another administrator can reset MFA (D03 #6)
+✓ |integration| test/integration/identity.test.ts > identity, team and audit API (IMP-06) > audit log (SR-10.1; AT-21; D03 #8) > records every team action with actor, entity and request id
+✓ |integration| test/integration/identity.test.ts > identity, team and audit API (IMP-06) > audit log (SR-10.1; AT-21; D03 #8) > admins can page through it newest-first with no gaps or duplicates
+✓ |integration| test/integration/identity.test.ts > identity, team and audit API (IMP-06) > audit log (SR-10.1; AT-21; D03 #8) > filters by action and outcome
+✓ |integration| test/integration/identity.test.ts > identity, team and audit API (IMP-06) > outages > a token-verification outage is 503, not a sign-out

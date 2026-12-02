@@ -33,6 +33,20 @@ export async function createTestDatabase(
   const root = new pg.Client({ connectionString: adminUrl('postgres') });
   await root.connect();
   try {
+    // Roles are cluster-wide: provisioning a test database resets the billing roles'
+    // passwords. Refuse servers that also host a non-test billing database (e.g. the
+    // local development database), so tests can never break or touch them.
+    const others = await root.query<{ datname: string }>(
+      `SELECT d.datname FROM pg_db_role_setting s JOIN pg_database d ON d.oid = s.setdatabase
+        WHERE s.setrole = 0 AND EXISTS (
+          SELECT 1 FROM unnest(s.setconfig) c WHERE c LIKE 'billing.environment=%' AND c <> 'billing.environment=test')`,
+    );
+    if ((others.rowCount ?? 0) > 0) {
+      throw new Error(
+        'refusing to create a test database on a server that hosts a non-test billing database ' +
+          '(role passwords are server-wide). Use a dedicated test server.',
+      );
+    }
     await root.query(`CREATE DATABASE ${root.escapeIdentifier(name)}`);
   } finally {
     await root.end();

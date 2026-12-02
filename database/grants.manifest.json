@@ -1,5 +1,116 @@
 {
-  "$comment": "Expected privileges in the billing schema (IMP-02, SR-X01/X03). Integration tests fail if the database differs. Every grant added by a migration must be listed here and reviewed.",
+  "$comment": "Expected privileges in the billing schema (IMP-02, SR-X01/X03). Integration tests fail if the database differs. Every grant added by a migration must be listed here and reviewed. IMP-06 (M01b identity): identity tables and append-only audit_logs; no DELETE is granted on any table. IMP-08/09: company, registrations, encrypted bank accounts, sequences and directory; column grants listed under `columns` (support never sees bank ciphertext).",
   "schemaUsage": ["billing_api", "billing_support", "billing_worker"],
-  "relations": {}
+  "relations": {
+    "audit_logs": {
+      "billing_api": ["INSERT", "SELECT"],
+      "billing_support": ["SELECT"],
+      "billing_worker": ["INSERT"]
+    },
+    "bank_accounts": {
+      "billing_api": ["INSERT", "SELECT", "UPDATE"]
+    },
+    "client_addresses": {
+      "billing_api": ["INSERT", "SELECT", "UPDATE"],
+      "billing_support": ["SELECT"],
+      "billing_worker": ["SELECT"]
+    },
+    "client_contacts": {
+      "billing_api": ["INSERT", "SELECT", "UPDATE"],
+      "billing_support": ["SELECT"],
+      "billing_worker": ["SELECT"]
+    },
+    "clients": {
+      "billing_api": ["INSERT", "SELECT", "UPDATE"],
+      "billing_support": ["SELECT"],
+      "billing_worker": ["SELECT"]
+    },
+    "company_settings": {
+      "billing_api": ["INSERT", "SELECT", "UPDATE"],
+      "billing_support": ["SELECT"],
+      "billing_worker": ["SELECT"]
+    },
+    "company_versions": {
+      "billing_api": ["INSERT", "SELECT", "UPDATE"],
+      "billing_support": ["SELECT"],
+      "billing_worker": ["SELECT"]
+    },
+    "currencies": {
+      "billing_api": ["SELECT"],
+      "billing_support": ["SELECT"],
+      "billing_worker": ["SELECT"]
+    },
+    "invitations": {
+      "billing_api": ["INSERT", "SELECT", "UPDATE"],
+      "billing_support": ["SELECT"]
+    },
+    "invoice_sequences": {
+      "billing_api": ["INSERT", "SELECT", "UPDATE"],
+      "billing_support": ["SELECT"],
+      "billing_worker": ["SELECT"]
+    },
+    "permissions": {
+      "billing_api": ["SELECT"],
+      "billing_support": ["SELECT"],
+      "billing_worker": ["SELECT"]
+    },
+    "role_permissions": {
+      "billing_api": ["SELECT"],
+      "billing_support": ["SELECT"],
+      "billing_worker": ["SELECT"]
+    },
+    "roles": {
+      "billing_api": ["SELECT"],
+      "billing_support": ["SELECT"],
+      "billing_worker": ["SELECT"]
+    },
+    "service_categories": {
+      "billing_api": ["INSERT", "SELECT", "UPDATE"],
+      "billing_support": ["SELECT"],
+      "billing_worker": ["SELECT"]
+    },
+    "services": {
+      "billing_api": ["INSERT", "SELECT", "UPDATE"],
+      "billing_support": ["SELECT"],
+      "billing_worker": ["SELECT"]
+    },
+    "tax_registrations": {
+      "billing_api": ["INSERT", "SELECT", "UPDATE"],
+      "billing_support": ["SELECT"],
+      "billing_worker": ["SELECT"]
+    },
+    "user_roles": {
+      "billing_api": ["INSERT", "SELECT", "UPDATE"],
+      "billing_support": ["SELECT"]
+    },
+    "users": {
+      "billing_api": ["INSERT", "SELECT", "UPDATE"],
+      "billing_support": ["SELECT"]
+    }
+  },
+  "columns": {
+    "bank_accounts": {
+      "billing_support": {
+        "SELECT": [
+          "active",
+          "bank_name",
+          "created_at",
+          "currency",
+          "holder",
+          "id",
+          "ifsc",
+          "label",
+          "masked_account",
+          "revision",
+          "swift",
+          "updated_at"
+        ]
+      }
+    },
+    "currencies": {
+      "billing_api": {
+        "UPDATE": ["enabled"]
+      }
+    }
+  }
 }

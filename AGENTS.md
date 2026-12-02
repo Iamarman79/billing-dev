@@ -122,6 +122,33 @@ external effects and release. **No agent can approve a deployment.**
   environment's database, and never bypass the environment check or the `deploy-migrate`
   guard.
 
+### Identity and access (IMP-06/07, D03)
+
+- The API decides access: it verifies the token and loads the ACTIVE user, role and
+  permissions from the database on every request. UI gating is a convenience only.
+- New endpoints use `requirePermission('<code>')`. Risky changes also use
+  `requireRecentAuth(REAUTH_MAX_AGE_MINUTES)`.
+- Audit every privileged mutation in the same transaction. Audit refusals of privileged
+  routes.
+- New permission codes require a reviewed migration (seed plus role mapping) and a
+  grants-manifest review.
+- Never store tokens in localStorage. Never expose `SUPABASE_SECRET_KEY` to the browser
+  (`pnpm check:bundle` enforces this).
+- Never run the test harness against a server that hosts a real database. It refuses,
+  because role passwords are server-wide.
+
+### Settings and directory (IMP-08 to IMP-10)
+
+- Published company versions and approved registrations are immutable; change them by
+  publishing a new version or retiring. Issued documents reference the version.
+- Business dates use the company timezone (`localDate`, `financialYearOf`), never UTC
+  `toISOString()` dates.
+- Bank account numbers: encrypt with the field cipher, store only `v1:` ciphertext and
+  a masked value; never return, log or audit the plain value.
+- Directory records are archived, never deleted. New documents must refuse archived
+  clients and services (`selectableClient`).
+- Edits carry `expectedRevision`; answer stale edits with `REVISION_CONFLICT`.
+
 ## 7. Reporting (every task)
 
 Write the documents below in `docs/progress/<TASK-ID>/`. Update `TASKS.md`,
