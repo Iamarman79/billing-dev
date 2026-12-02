@@ -1,0 +1,79 @@
+## V0 environment
+2026-12-02T12:38:46Z
+Darwin arm64
+node v26.14.0, pnpm 12.24.0
+files: 109
+## V1 install
+✓ Lockfile passes supply-chain policies
+Done in 925ms using pnpm v12.24.0
+exit=0
+## V2 check (lint, format, typecheck, unit)
+All matched files use Prettier code style!
+packages/shared test:       Tests  8 passed (8)
+apps/web test:       Tests  6 passed (6)
+database test:       Tests  12 passed (12)
+apps/worker test:       Tests  11 passed (11)
+apps/api test:       Tests  11 passed (11)
+exit=0
+## V3 build
+packages/shared build: Done
+database build: Done
+apps/worker build: Done
+apps/api build: Done
+apps/web build: Done
+exit=0
+## V4 integration (isolated PostgreSQL 17)
+Test Files  4 passed (4)
+Tests  38 passed (38)
+exit=0
+## V5 local database: up, status, migrate, seed, reset
+Started postgres (PostgreSQL) 17.12 (Homebrew) on 127.0.0.1:54339 (data: .local/postgres).
+  migrations applied: 1
+  database: billing_dev (marked "local")
+  API connects as:    postgresql://billing_api:***@127.0.0.1:54339/billing_dev
+  Worker connects as: postgresql://billing_worker:***@127.0.0.1:54339/billing_dev
+  Connection settings written to .local/db.env (restart `pnpm dev` to pick them up).
+Local database already running on 127.0.0.1:54339.
+  migrations: up to date
+Local database: running, PostgreSQL 17.12 (Homebrew) on 127.0.0.1:54339
+  database: billing_dev, marker: local
+  applied migrations (1):
+    - 20261202120000_m01a_private_schema
+Migrations on postgresql://billing_migrator:***@127.0.0.1:54339/billing_dev (local): up to date
+Synthetic seed on postgresql://billing_migrator:***@127.0.0.1:54339/billing_dev (local): no fixture sets yet (first fixtures arrive with M01b, IMP-06/08)
+Dropped local database billing_dev; rebuilding…
+  migrations applied: 1
+Synthetic seed on postgresql://billing_migrator:***@127.0.0.1:54339/billing_dev (local): no fixture sets yet (first fixtures arrive with M01b, IMP-06/08)
+.local permissions:
+  drwx------@ .
+  drwxr-xr-x@ ..
+  -rw-------@ db-credentials.json
+  -rw-------@ db.env
+  drwx------@ postgres
+git ignores .local: yes
+## V6 services + smoke (dev mode, alt ports)
+  PASS  API is alive
+  PASS  API is ready to work
+  PASS  API gives every request a tracking ID
+  PASS  API answers unknown pages with a safe "not found" message
+  PASS  Worker is alive
+  PASS  Worker is ready (its heartbeat is fresh)
+  PASS  Worker refuses actions it does not support
+  PASS  API is connected to the database
+  PASS  Worker is connected to the database
+  PASS  Website is up
+  PASS  Website can reach the API
+All 11 checks passed. 
+smoke exit 0
+## V7 database outage and recovery
+db down: api 503 "checks":[{"name":"database","status":"unavailable"}]}
+db down: worker 503 "checks":[{"name":"runner","status":"ok"},{"name":"database","status":"unavailable"}]}
+db back: api 200 "checks":[{"name":"database","status":"ok"}]}
+## V8 built output (node dist) with database
+200 http://127.0.0.1:3001/health/ready "checks":[{"name":"database","status":"ok"}]}
+200 http://127.0.0.1:3101/health/ready "checks":[{"name":"runner","status":"ok"},{"name":"database","status":"ok"}]}
+  log: apps/api dev: {"code":"ECONNREFUSED","time":"2026-12-02T12:39:33.621Z","level":"warn","service":"api","msg":"database readiness check failed"}
+  log: apps/worker dev: {"code":"ECONNREFUSED","time":"2026-12-02T12:39:33.623Z","level":"warn","service":"worker","msg":"database readiness check failed"}
+## V9 secrets not printed
+db passwords in logs: 0
+leftover listeners: 0

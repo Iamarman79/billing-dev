@@ -1,0 +1,72 @@
+## E0 environment
+2026-12-02T11:31:30Z
+Darwin arm64
+27.2.1
+node: /opt/homebrew/bin/node v26.14.0 arch=arm64 lts=Lithium
+pnpm: /opt/homebrew/bin/pnpm 12.24.0
+.nvmrc=26.14.0 .node-version=26.14.0
+engines={"node":">=26.14.0 <27","pnpm":">=12.24.0 <13"} packageManager=pnpm@12.24.0
+7:engineStrict: true
+9:saveExact: true
+14:minimumReleaseAge: 4320
+## E1 engine check against the old Node 25.9.0 keg (unrunnable after the upgrade; pnpm reports it as 99999.0.0)
+Error: ERR_PNPM_UNSUPPORTED_ENGINE
+  × Unsupported engine for <repo>: wanted: {"node":">=26.14.0 <27"} (current: {"node":"99999.0.0","pnpm":"12.24.0"})
+exit=1
+## G1: pnpm install --frozen-lockfile
+✓ Lockfile passes supply-chain policies
+· Lockfile is up to date, resolution step is skipped
+Done in 222ms using pnpm v12.24.0
+exit=0
+lockfile unchanged: yes
+## G2: pnpm lint
+$ eslint . --max-warnings=0
+exit=0
+## G3: pnpm format:check
+$ prettier --check .
+Checking formatting...
+All matched files use Prettier code style!
+exit=0
+## G4: pnpm typecheck
+apps/api typecheck$ tsc -p tsconfig.json --noEmit
+apps/worker typecheck$ tsc -p tsconfig.json --noEmit
+apps/web typecheck$ tsc -p tsconfig.json --noEmit
+apps/worker typecheck: Done
+apps/api typecheck: Done
+apps/web typecheck: Done
+exit=0
+## G5: pnpm test
+packages/shared test:  Test Files  2 passed (2)
+packages/shared test:       Tests  8 passed (8)
+apps/web test:  Test Files  1 passed (1)
+apps/web test:       Tests  3 passed (3)
+apps/worker test:  Test Files  2 passed (2)
+apps/worker test:       Tests  7 passed (7)
+apps/api test:  Test Files  2 passed (2)
+apps/api test:       Tests  10 passed (10)
+exit=0
+## G6: pnpm build
+packages/shared build: Done
+apps/worker build: Done
+apps/api build: Done
+apps/web build: ✓ built in 139ms
+apps/web build: Done
+exit=0
+## G7: pnpm start + HTTP probes
+200 http://127.0.0.1:3000/health/live {"status":"ok","service":"api","version":"0.0.0-dev","time":"2026-12-02T11:31:45.326Z","checks":[]}
+200 http://127.0.0.1:3000/health/ready {"status":"ok","service":"api","version":"0.0.0-dev","time":"2026-12-02T11:31:45.327Z","checks":[]}
+200 http://127.0.0.1:3100/health/live {"status":"ok","service":"worker","version":"0.0.0-dev","time":"2026-12-02T11:31:45.328Z","checks":[
+200 http://127.0.0.1:3100/health/ready {"status":"ok","service":"worker","version":"0.0.0-dev","time":"2026-12-02T11:31:45.328Z","checks":[
+200 http://127.0.0.1:4173/ <html>
+200 http://127.0.0.1:4173/health.json { "status": "ok", "service": "web" }
+200 http://127.0.0.1:4173/health/ready {"status":"ok","service":"api","version":"0.0.0-dev","time":"2026-12-02T11:31:45.332Z","checks":[]}
+404 /does-not-exist {"error":{"code":"NOT_FOUND","message":"Resource not found",
+process alive during probes: True
+start exit after SIGINT: -2
+RESULT: PASS
+  apps/worker start: {"ticks":0,"time":"2026-12-02T11:31:45.335Z","level":"info","service":"worker","msg":"runner stopped"}
+  apps/api start: {"time":"2026-12-02T11:31:45.335Z","level":"info","service":"api","msg":"api stopped"}
+  apps/worker start: {"time":"2026-12-02T11:31:45.336Z","level":"info","service":"worker","msg":"worker stopped"}
+leftover listeners: 0
+## git working-tree changes to lockfile/package.json since gates: ?? package.json
+?? pnpm-lock.yaml

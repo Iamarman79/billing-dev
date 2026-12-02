@@ -1,0 +1,25 @@
+packages:
+  - apps/*
+  - packages/*
+  - database
+
+# --- Runtime/tool locking (IMP-01; TR-01 version policy, NFR-09) ---
+# Refuse installs on a Node/pnpm outside package.json "engines".
+engineStrict: true
+# New dependencies are recorded with exact versions; pnpm-lock.yaml is committed.
+saveExact: true
+
+# --- Supply-chain controls (IMP-01; IMP-007 §14 dependency checks, AT-22) ---
+# Do not resolve package versions published less than 3 days ago (minutes).
+# Exemptions require engineering-lead review; none are granted.
+minimumReleaseAge: 4320
+# Dependency lifecycle scripts are denied unless explicitly reviewed here.
+# esbuild (via tsx/vite): its postinstall only re-validates the platform
+# binary, which is installed through an optional dependency; not needed.
+allowBuilds:
+  esbuild: false
+  # IMP-02 review: preinstall only re-checks the Node version (already enforced by engines).
+  prisma: false
+  # IMP-02 review: postinstall downloads Prisma's schema-engine binary (used by
+  # `prisma migrate`) from binaries.prisma.sh and verifies its SHA-256. Required.
+  '@prisma/engines': true

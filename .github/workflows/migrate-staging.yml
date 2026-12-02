@@ -1,0 +1,43 @@
+# Apply database migrations to STAGING (IMP-05; IMP-007 §15 "apply approved migration
+# using dedicated DB identity").
+#
+# Manual only, and gated by the GitHub environment "staging" (configure required
+# reviewers). DIRECT_URL (billing_migrator, Supabase session pooler :5432,
+# sslmode=require) is a secret of that environment ONLY: it is never given to runtime
+# services. deploy-migrate refuses to run unless the database is marked
+# billing.environment=staging, so this workflow cannot touch production.
+name: Migrate staging
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: migrate-staging
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    name: prisma migrate deploy (staging)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: staging
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter "@billing/database..." build
+      - name: Apply migrations (refuses unless the database is marked staging)
+        env:
+          NODE_ENV: production
+          APP_ENV: staging
+          DIRECT_URL: ${{ secrets.DIRECT_URL }}
+        run: pnpm --filter @billing/database migrate:deploy

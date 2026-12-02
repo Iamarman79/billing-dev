@@ -1,0 +1,40 @@
+✓ |integration| test/integration/migrations.test.ts > M01a migration: clean apply (AT-27) > applies every migration to a clean, provisioned database
+✓ |integration| test/integration/migrations.test.ts > M01a migration: clean apply (AT-27) > is a no-op when re-applied (forward-only, idempotent deploy)
+✓ |integration| test/integration/migrations.test.ts > M01a migration: clean apply (AT-27) > keeps the schema and every object in it owned by the migration identity
+✓ |integration| test/integration/migrations.test.ts > M01a migration: clean apply (AT-27) > keeps migration history in the private schema, not public
+✓ |integration| test/integration/migrations.test.ts > M01a migration: safety > cannot be run with a runtime identity
+✓ |integration| test/integration/migrations.test.ts > M01a migration: safety > fails loudly, without creating anything, if provisioning was skipped
+✓ |integration| test/integration/migrations.test.ts > M01a migration: safety > never prints the connection password
+✓ |integration| test/integration/privileges.test.ts > runtime identities cannot change the schema (IMP-02 "runtime cannot DDL"; AT-22) > billing_api > cannot create tables, functions or schemas anywhere
+✓ |integration| test/integration/privileges.test.ts > runtime identities cannot change the schema (IMP-02 "runtime cannot DDL"; AT-22) > billing_api > cannot alter, drop or truncate existing objects
+✓ |integration| test/integration/privileges.test.ts > runtime identities cannot change the schema (IMP-02 "runtime cannot DDL"; AT-22) > billing_api > has no data access to tables unless explicitly granted
+✓ |integration| test/integration/privileges.test.ts > runtime identities cannot change the schema (IMP-02 "runtime cannot DDL"; AT-22) > billing_api > cannot execute functions unless explicitly granted
+✓ |integration| test/integration/privileges.test.ts > runtime identities cannot change the schema (IMP-02 "runtime cannot DDL"; AT-22) > billing_api > cannot escalate by changing its own role attributes
+✓ |integration| test/integration/privileges.test.ts > runtime identities cannot change the schema (IMP-02 "runtime cannot DDL"; AT-22) > billing_worker > cannot create tables, functions or schemas anywhere
+✓ |integration| test/integration/privileges.test.ts > runtime identities cannot change the schema (IMP-02 "runtime cannot DDL"; AT-22) > billing_worker > cannot alter, drop or truncate existing objects
+✓ |integration| test/integration/privileges.test.ts > runtime identities cannot change the schema (IMP-02 "runtime cannot DDL"; AT-22) > billing_worker > has no data access to tables unless explicitly granted
+✓ |integration| test/integration/privileges.test.ts > runtime identities cannot change the schema (IMP-02 "runtime cannot DDL"; AT-22) > billing_worker > cannot execute functions unless explicitly granted
+✓ |integration| test/integration/privileges.test.ts > runtime identities cannot change the schema (IMP-02 "runtime cannot DDL"; AT-22) > billing_worker > cannot escalate by changing its own role attributes
+✓ |integration| test/integration/privileges.test.ts > runtime identities cannot change the schema (IMP-02 "runtime cannot DDL"; AT-22) > billing_support > cannot create tables, functions or schemas anywhere
+✓ |integration| test/integration/privileges.test.ts > runtime identities cannot change the schema (IMP-02 "runtime cannot DDL"; AT-22) > billing_support > cannot alter, drop or truncate existing objects
+✓ |integration| test/integration/privileges.test.ts > runtime identities cannot change the schema (IMP-02 "runtime cannot DDL"; AT-22) > billing_support > has no data access to tables unless explicitly granted
+✓ |integration| test/integration/privileges.test.ts > runtime identities cannot change the schema (IMP-02 "runtime cannot DDL"; AT-22) > billing_support > cannot execute functions unless explicitly granted
+✓ |integration| test/integration/privileges.test.ts > runtime identities cannot change the schema (IMP-02 "runtime cannot DDL"; AT-22) > billing_support > cannot escalate by changing its own role attributes
+✓ |integration| test/integration/privileges.test.ts > runtime identities cannot change the schema (IMP-02 "runtime cannot DDL"; AT-22) > gives the support identity read-only sessions by default
+✓ |integration| test/integration/privileges.test.ts > runtime identities cannot change the schema (IMP-02 "runtime cannot DDL"; AT-22) > provisions every billing role without superuser, role/db creation, replication or RLS bypass
+✓ |integration| test/integration/privileges.test.ts > browser roles are denied (Supabase anon/authenticated; AT-22) > revokes any schema access from browser roles
+✓ |integration| test/integration/privileges.test.ts > privileges match the reviewed grants manifest (SR-X01/X03) > grants schema USAGE to exactly the runtime and support identities
+✓ |integration| test/integration/privileges.test.ts > privileges match the reviewed grants manifest (SR-X01/X03) > grants no relation privileges beyond those listed in grants.manifest.json
+✓ |integration| test/integration/seed.test.ts > synthetic reseed (IMP-02 "safe reseed") > runs on a database marked "test"
+✓ |integration| test/integration/seed.test.ts > synthetic reseed (IMP-02 "safe reseed") > is deterministic and idempotent: reseeding yields identical rows
+✓ |integration| test/integration/seed.test.ts > synthetic reseed (IMP-02 "safe reseed") > rolls back every change when any fixture set fails
+✓ |integration| test/integration/seed.test.ts > synthetic reseed (IMP-02 "safe reseed") > refuses when NODE_ENV=production
+✓ |integration| test/integration/seed.test.ts > reseed refuses databases not marked local/test > refuses when the marker is unset
+✓ |integration| test/integration/seed.test.ts > reseed refuses databases not marked local/test > refuses when the marker is production
+✓ |integration| test/integration/seed.test.ts > reseed refuses databases not marked local/test > refuses when the marker is staging
+✓ |integration| test/integration/seed.test.ts > reseed refuses databases not marked local/test > cannot be fooled by setting the marker in the session
+✓ |integration| test/integration/runtime.test.ts > runtime pool and readiness check against a real database > reports ok when the runtime identity can connect
+✓ |integration| test/integration/runtime.test.ts > runtime pool and readiness check against a real database > reports unavailable with only an error code for a wrong password
+✓ |integration| test/integration/runtime.test.ts > runtime pool and readiness check against a real database > reports unavailable when the server is unreachable
+Test Files  4 passed (4)
+Tests  38 passed (38)

@@ -1,0 +1,72 @@
+## V0 environment
+2026-12-02T11:11:13Z
+Darwin arm64
+files: 63
+## V2 engine check (system Node v25.9.0)
+Error: ERR_PNPM_UNSUPPORTED_ENGINE
+  × Unsupported engine for <scratch>/final-clone: wanted: {"node":">=26.14.0 <27"} (current: {"node":"25.9.0","pnpm":"12.24.0"})
+exit=1
+## V1 install (node v26.14.0, pnpm 12.24.0)
+Packages: +277 (100% reused)
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+✓ Lockfile passes supply-chain policies
+· Lockfile is up to date, resolution step is skipped
+Done in 561ms using pnpm v12.24.0
+exit=0
+## V3 check
+$ pnpm lint && pnpm format:check && pnpm typecheck && pnpm test
+$ eslint . --max-warnings=0
+$ prettier --check .
+All matched files use Prettier code style!
+$ pnpm -r typecheck
+packages/shared typecheck: Done
+apps/worker typecheck: Done
+apps/api typecheck: Done
+apps/web typecheck: Done
+$ pnpm -r test
+packages/shared test:  Test Files  2 passed (2)
+packages/shared test:       Tests  8 passed (8)
+apps/web test:  Test Files  1 passed (1)
+apps/web test:       Tests  3 passed (3)
+apps/worker test:  Test Files  2 passed (2)
+apps/worker test:       Tests  7 passed (7)
+apps/api test:  Test Files  2 passed (2)
+apps/api test:       Tests  10 passed (10)
+exit=0
+## V4 build
+packages/shared build: Done
+apps/worker build: Done
+apps/api build: Done
+apps/web build: dist/index.html                   0.46 kB │ gzip:  0.29 kB
+apps/web build: dist/assets/index-877lohnT.css    1.19 kB │ gzip:  0.58 kB
+apps/web build: dist/assets/index-B8MFNTT7.js   220.89 kB │ gzip: 69.27 kB │ map: 1,063.69 kB
+apps/web build: ✓ built in 377ms
+apps/web build: Done
+exit=0
+sourceMappingURL refs in web bundle: 0
+## V5 start + probes
+200 http://127.0.0.1:3000/health/live no-store {"status":"ok","service":"api","version":"0.0.0-dev","time":"2026-12-02T11:11:35.688Z","checks":[]}
+200 http://127.0.0.1:3000/health/ready no-store {"status":"ok","service":"api","version":"0.0.0-dev","time":"2026-12-02T11:11:35.689Z","checks":[]}
+200 http://127.0.0.1:3100/health/live no-store {"status":"ok","service":"worker","version":"0.0.0-dev","time":"2026-12-02T11:11:35.689Z","checks":[]}
+200 http://127.0.0.1:3100/health/ready no-store {"status":"ok","service":"worker","version":"0.0.0-dev","time":"2026-12-02T11:11:35.690Z","checks":[{"name":"r
+200 http://127.0.0.1:4173/ no-cache <html>
+200 http://127.0.0.1:4173/health.json no-cache { "status": "ok", "service": "web" }
+200 http://127.0.0.1:4173/health/ready  {"status":"ok","service":"api","version":"0.0.0-dev","time":"2026-12-02T11:11:35.693Z","checks":[]}
+404 /does-not-exist {"error":{"code":"NOT_FOUND","message":"Resource not found","fields":[]},"requestId":"b1fdcd8f-671d-41cc-b01c-4f8fafeee932"}
+405 POST worker /health/live
+  apps/worker start: {"ticks":0,"time":"2026-12-02T11:11:35.696Z","level":"info","service":"worker","msg":"runner stopped"}
+  apps/api start: {"time":"2026-12-02T11:11:35.696Z","level":"info","service":"api","msg":"api stopped"}
+  apps/worker start: {"time":"2026-12-02T11:11:35.696Z","level":"info","service":"worker","msg":"worker stopped"}
+leftover listeners: 0
+## V6 dev + probes
+200 http://127.0.0.1:3000/health/ready
+200 http://127.0.0.1:3100/health/ready
+200 http://127.0.0.1:5173/
+200 http://127.0.0.1:5173/health/ready
+200 http://127.0.0.1:5173/src/App.tsx
+leftover listeners: 0
+## V7 supply-chain config
+14:minimumReleaseAge: 4320
+16:# esbuild (via tsx/vite): its postinstall only re-validates the platform
+18:allowBuilds:
+19:  esbuild: false

@@ -1,0 +1,77 @@
+## V0 environment
+2026-12-02T13:31:24Z
+Darwin arm64
+node v26.14.0, pnpm 12.24.0, gitleaks 8.30.1, actionlint 1.7.12
+files: 195
+## V1 workflow lint
+actionlint: OK
+## V2 full CI emulation (pnpm ci:local)
+· Lockfile is up to date, resolution step is skipped
+==> quality: install (frozen lockfile)
+· Lockfile is up to date, resolution step is skipped
+==> quality: lint, format, typecheck, unit + contract tests
+All matched files use Prettier code style!
+packages/shared test:  Test Files  2 passed (2)
+packages/shared test:       Tests  8 passed (8)
+packages/validation test:  Test Files  1 passed (1)
+packages/validation test:       Tests  26 passed (26)
+database test:  Test Files  2 passed (2)
+database test:       Tests  16 passed (16)
+apps/worker test:  Test Files  3 passed (3)
+apps/worker test:       Tests  11 passed (11)
+apps/api test:  Test Files  3 passed (3)
+apps/api test:       Tests  40 passed (40)
+apps/web test:  Test Files  3 passed (3)
+apps/web test:       Tests  103 passed (103)
+==> quality: production build
+==> quality: public bundle guard
+PASS  3 public web files contain no dev-only code or secrets
+==> integration: PostgreSQL 17
+Test Files  5 passed (5)
+Tests  42 passed (42)
+==> e2e: browser tests (dev build)
+3 skipped
+43 passed (34.7s)
+==> e2e: production build + security headers
+2 passed (2.2s)
+==> secrets: gitleaks
+[90m7:02PM[0m [32mINF[0m [1mno leaks found[0m
+[90m7:02PM[0m [32mINF[0m [1mno leaks found[0m
+PASS  no secrets found
+==> dependencies: audit
+No known vulnerabilities found
+ALL CI CHECKS PASSED
+exit=0
+## V3 negative tests
+planted AWS key -> secret scan exit=1 (1 finding lines)
+planted DB URL -> bundle guard exit=1
+## V4 local DB + live services (dev mode, alt ports)
+Started postgres (PostgreSQL) 17.12 (Homebrew) on 127.0.0.1:54339 (data: .local/postgres).
+  migrations applied: 1
+  database: billing_dev (marked "local")
+api ready 200 "checks":[{"name":"database","status":"ok"},{"name":"environment","status":"ok"}]}
+worker ready 200 "checks":[{"name":"runner","status":"ok"},{"name":"database","status":"ok"},{"name":"environment","status":"ok"}]}
+GET /api/v1/openapi.json 200 3.1.0
+GET /api/v1/invoices (no token) 401 {"error":{"code":"AUTH_REQUIRED","message":"Authentication is required.","fields":[]},"requestId":"1e025d00-2c42-4161-b077-61db50515471"}
+via web proxy 401 AUTH_REQUIRED
+  PASS  API is alive
+  PASS  API is ready to work
+  PASS  API gives every request a tracking ID
+  PASS  API answers unknown pages with a safe "not found" message
+  PASS  Worker is alive
+  PASS  Worker is ready (its heartbeat is fresh)
+  PASS  Worker refuses actions it does not support
+  PASS  API is connected to the database
+  PASS  Worker is connected to the database
+  PASS  Website is up
+  PASS  Website can reach the API
+All 11 checks passed. 
+smoke exit 0
+## V5 environment separation, live: API with APP_ENV=test against the database marked "local"
+api ready (mismatch) 503 "checks":[{"name":"database","status":"ok"},{"name":"environment","status":"unavailable"}]}
+  log: {"code":"ENVIRONMENT_MISMATCH","appEnv":"test","time":"2026-12-02T13:33:02.375Z","level":"error","service":"api","msg":"environment check failed"}
+## V6 deploy migration refuses a mismatched target
+deploy-migrate failed: refusing to migrate: database is marked "local" but APP_ENV is "staging"
+[ELIFECYCLE] Command failed with exit code 1.
+## V7 cleanup
+leftover listeners: 0

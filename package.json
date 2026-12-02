@@ -1,0 +1,49 @@
+{
+  "name": "company-billing",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Invoice & Billing Management System \u2014 single-company internal billing subledger (modular monolith).",
+  "type": "module",
+  "packageManager": "pnpm@12.24.0",
+  "engines": {
+    "node": ">=26.14.0 <27",
+    "pnpm": ">=12.24.0 <13"
+  },
+  "scripts": {
+    "dev": "pnpm --filter \"./packages/**\" --filter ./database build && pnpm --parallel --filter \"./apps/**\" dev",
+    "build": "pnpm -r build",
+    "check:bundle": "node scripts/check-web-bundle.js",
+    "scan:secrets": "sh scripts/scan-secrets.sh",
+    "ci:local": "sh scripts/ci-local.sh",
+    "start": "pnpm --parallel --filter \"./apps/**\" start",
+    "lint": "eslint . --max-warnings=0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "test:integration": "pnpm -r test:integration",
+    "test:e2e": "pnpm --filter @billing/web test:e2e",
+    "test:e2e:prod": "pnpm --filter @billing/web test:e2e:prod",
+    "contracts:generate": "pnpm --filter @billing/validation contracts:generate",
+    "smoke": "node scripts/smoke.js",
+    "db:up": "pnpm --filter @billing/database db:up",
+    "db:down": "pnpm --filter @billing/database db:down",
+    "db:status": "pnpm --filter @billing/database db:status",
+    "db:migrate:dev": "pnpm --filter @billing/database db:migrate:dev",
+    "db:seed:test": "pnpm --filter @billing/database db:seed:test",
+    "db:reset:local": "pnpm --filter @billing/database db:reset:local",
+    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test",
+    "clean": "pnpm -r clean"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "26.6.11",
+    "eslint": "10.16.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.14.0",
+    "prettier": "3.10.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,1 +1,29 @@
+# OS
 .DS_Store
+
+# Dependencies and build output
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+
+# Environment files — never commit real values (SR-X01, NFR-05)
+.env
+.env.*
+!.env.example
+
+# Logs and editor state
+*.log
+npm-debug.log*
+pnpm-debug.log*
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Local development database data and generated credentials (IMP-02)
+.local/
+
+# Playwright output (IMP-04)
+test-results/
+playwright-report/
+blob-report/

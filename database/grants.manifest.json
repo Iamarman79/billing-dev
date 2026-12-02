@@ -1,0 +1,5 @@
+{
+  "$comment": "Expected privileges in the billing schema (IMP-02, SR-X01/X03). Integration tests fail if the database differs. Every grant added by a migration must be listed here and reviewed.",
+  "schemaUsage": ["billing_api", "billing_support", "billing_worker"],
+  "relations": {}
+}

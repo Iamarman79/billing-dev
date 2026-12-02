@@ -1,0 +1,17 @@
+# Secret scanning (IMP-05; TR-13, AT-22). Run locally with `pnpm scan:secrets`; CI scans
+# the full git history and the checkout on every pull request.
+#
+# Use the default rule set. Do not add broad allowlists: mark a deliberate test value
+# with an inline `gitleaks:allow` comment that explains why it is not a secret.
+title = "billing-system"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Generated or binary files that cannot contain repository secrets"
+paths = [
+  '''pnpm-lock\.yaml''',
+  '''docs/baseline/.*\.pdf''',
+  '''docs/contracts/openapi\.v1\.json''',
+]

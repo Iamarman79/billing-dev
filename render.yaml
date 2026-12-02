@@ -1,0 +1,59 @@
+# Render Blueprint: STAGING (IMP-05; TRD TR-13; IMP-007 §15 environment matrix).
+# NOT APPLIED: needs a Render account, plan and region decision (D05) and the Supabase
+# staging project. Production gets its own blueprint/services after release gates (IMP-39).
+#
+# Separation rules enforced in code:
+#   - APP_ENV=staging must equal the staging database's billing.environment marker,
+#     or /health/ready fails (deploys stay unhealthy) and migrations refuse to run.
+#   - Runtime services get runtime identities only (billing_api / billing_worker).
+#     The migration identity (DIRECT_URL) is NOT given to any service; migrations run
+#     from the protected GitHub workflow .github/workflows/migrate-staging.yml.
+#   - Secrets are `sync: false` (entered in the Render dashboard), never in git.
+previews:
+  generation: off # PR previews for the API are not enabled; web previews use the staging API.
+
+services:
+  - type: web
+    name: billing-api-staging
+    runtime: node
+    plan: starter # D05: confirm plan; free plans sleep and lack pre-deploy support
+    region: singapore # D05: choose the region closest to the Supabase project
+    branch: main
+    autoDeploy: false # deploy deliberately after CI passes and migrations are applied
+    buildCommand: npm install -g pnpm@12.24.0 && pnpm install --frozen-lockfile && pnpm --filter "@billing/api..." build
+    startCommand: node apps/api/dist/server.js
+    healthCheckPath: /health/ready
+    envVars:
+      - key: NODE_VERSION # Render defaults to Node 24; pin to .nvmrc explicitly
+        value: 26.14.0
+      - key: NODE_ENV
+        value: production
+      - key: APP_ENV
+        value: staging
+      - key: LOG_LEVEL
+        value: info
+      - key: DATABASE_URL # billing_api via Supabase transaction pooler (6543), sslmode=require
+        sync: false
+      - key: API_CURSOR_SECRET
+        generateValue: true
+      - key: API_CORS_ORIGINS # exact staging web origin(s), https only
+        sync: false
+
+  - type: worker
+    name: billing-worker-staging
+    runtime: node
+    plan: starter
+    region: singapore
+    branch: main
+    autoDeploy: false
+    buildCommand: npm install -g pnpm@12.24.0 && pnpm install --frozen-lockfile && pnpm --filter "@billing/worker..." build
+    startCommand: node apps/worker/dist/main.js
+    envVars:
+      - key: NODE_VERSION
+        value: 26.14.0
+      - key: NODE_ENV
+        value: production
+      - key: APP_ENV
+        value: staging
+      - key: WORKER_DATABASE_URL # billing_worker, sslmode=require
+        sync: false

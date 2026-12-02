@@ -1,0 +1,15 @@
+// Billing data model (IMP-02 onward). BSD-006 is the authoritative dictionary:
+// camelCase fields mapped with @map/@@map to snake_case, explicit native types and
+// precision (e.g. @db.Decimal(20, 6)), every model in the private "billing" schema.
+//
+// M01a (this migration set) defines no tables: it creates the private schema and its
+// privilege baseline in hand-reviewed SQL (prisma/migrations). The first models and
+// the `prisma-client` generator arrive with M01b (IMP-06/IMP-08).
+//
+// Grants, CHECK constraints, partial indexes and immutability triggers are not
+// expressible here; they live in reviewed SQL migrations (BSD-006 §20).
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["billing"]
+}

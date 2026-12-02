@@ -1,0 +1,61 @@
+# IMP-01: Testing report
+
+| Field       | Value                                                                                                                                                                               |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Date (UTC)  | 2026-12-02T11:11Z (final run)                                                                                                                                                       |
+| Environment | macOS (Darwin arm64), Node **26.14.0** (SHA-256 verified), pnpm **12.24.0**, engineer's local machine                                                                               |
+| Method      | Clean copy of the working tree: tracked files plus untracked files not ignored by git, excluding `docs/baseline/`. This reproduces what a clean clone would contain once committed. |
+| Script      | [`evidence/verify-clean-clone.sh`](evidence/verify-clean-clone.sh)                                                                                                                  |
+| Raw output  | [`evidence/final-verification-2026-12-02.txt`](evidence/final-verification-2026-12-02.txt)                                                                                          |
+| Data        | No data. No database, providers, secrets or network services other than the npm registry.                                                                                           |
+
+## Results
+
+| ID  | Check                                            | Command                                            | Expected                            | Actual                                                                                                                                        | Result |
+| --- | ------------------------------------------------ | -------------------------------------------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| V1  | Clean install                                    | `pnpm install --frozen-lockfile`                   | exit 0, lockfile honoured           | 277 packages; "Lockfile passes supply-chain policies"; exit 0                                                                                 | PASS   |
+| V2  | Engine enforcement                               | same, with Node 25.9.0                             | refused                             | `ERR_PNPM_UNSUPPORTED_ENGINE … wanted {"node":">=26.14.0 <27"}`; exit 1                                                                       | PASS   |
+| V3a | Lint                                             | `pnpm lint`                                        | 0 errors, 0 warnings                | clean                                                                                                                                         | PASS   |
+| V3b | Format                                           | `pnpm format:check`                                | all files formatted                 | "All matched files use Prettier code style!"                                                                                                  | PASS   |
+| V3c | Typecheck                                        | `pnpm typecheck`                                   | 4/4 workspaces                      | shared, api, worker, web: Done                                                                                                                | PASS   |
+| V3d | Unit tests                                       | `pnpm test`                                        | all pass                            | **28/28** (shared 8, api 10, worker 7, web 3)                                                                                                 | PASS   |
+| V3  | Aggregate                                        | `pnpm check`                                       | exit 0                              | exit 0                                                                                                                                        | PASS   |
+| V4  | Production build                                 | `pnpm build`                                       | `dist/` for all 4 workspaces        | all Done; web bundle 220.89 kB (69.27 kB gzip); 0 `sourceMappingURL` references                                                               | PASS   |
+| V5  | Start built output                               | `pnpm start` + HTTP probes                         | 200 on all probes; clean stop       | API live/ready 200, worker live/ready 200 (runner check ok), web `/` 200, `/health.json` 200, web→API proxy 200; all `no-store` on API/worker | PASS   |
+| V5b | Error paths                                      | unknown API route; `POST` to worker probe          | 404 envelope; 405                   | `{"error":{"code":"NOT_FOUND",…,"fields":[]},"requestId":"<uuid>"}`; 405                                                                      | PASS   |
+| V5c | Graceful shutdown                                | SIGINT to process group                            | services log "stopped"; ports freed | api/worker/runner "stopped"; 0 listeners left                                                                                                 | PASS   |
+| V6  | Dev mode                                         | `pnpm dev` + probes                                | 200 on all                          | API, worker, web root, web→API proxy, on-the-fly TSX transform: all 200; 0 listeners left                                                     | PASS   |
+| V7  | Supply-chain gates                               | inspect `pnpm-workspace.yaml`                      | gate active, no exemptions          | `minimumReleaseAge: 4320`; `allowBuilds: {esbuild: false}`; no `minimumReleaseAgeExclude`                                                     | PASS   |
+| V8  | Fresh-machine bootstrap (separate run, same day) | Homebrew pnpm 12.6.0 → `install --frozen-lockfile` | switches to pinned 12.24.0          | "Done … using pnpm v12.24.0"; exit 0                                                                                                          | PASS   |
+
+## Unit test inventory (28)
+
+| Workspace | File                      | Covers                                                                                                                                                                                                                |
+| --------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| shared    | `test/health.test.ts`     | status aggregation (worst wins), payload build, 503 mapping only for `unavailable`, type guard                                                                                                                        |
+| shared    | `test/logger.test.ts`     | JSON line shape, level threshold, reserved keys cannot be overridden, level parsing                                                                                                                                   |
+| api       | `test/health.test.ts`     | live/ready 200, ready 503 on failure or throw, **no error-message leakage**, `no-store`, no `x-powered-by`, request ID generated, valid UUID echoed, untrusted ID replaced, 404 envelope, **query string not logged** |
+| api       | `test/config.test.ts`     | defaults; `PORT` precedence; invalid ports rejected                                                                                                                                                                   |
+| worker    | `test/runner.test.ts`     | ticks with fake timers, stale heartbeat → unavailable, failing tick keeps running, stop awaits in-flight work                                                                                                         |
+| worker    | `test/health.test.ts`     | live/ready over real HTTP on an ephemeral port, 503 when the runner is unavailable, 404/405                                                                                                                           |
+| web       | `test/api-health.test.ts` | probe URL building, HTTP error / malformed shape / network error mapped to `unreachable` (never throws), base-URL normalisation                                                                                       |
+
+## Not run or not applicable (reported explicitly)
+
+| Item                                                                        | Reason                                                                                                                                                                                               |
+| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CI pipeline run (AT-27 CI part)                                             | No CI exists yet; owned by **IMP-05**. All evidence above is local.                                                                                                                                  |
+| Contract tests (`pnpm check` "contract" layer)                              | No API contracts yet; owned by **IMP-03**.                                                                                                                                                           |
+| DB integration, migration, E2E (Playwright), load tests                     | Out of scope (IMP-02/05/24/36).                                                                                                                                                                      |
+| Network-cold install                                                        | The clean copy reused the local pnpm content store ("100% reused"). The registry was reached for metadata and policy verification only. A cold install on a fresh CI runner is IMP-05.               |
+| Linux / Windows                                                             | Verified on macOS arm64 only. The lockfile includes all platform binaries; a Linux CI image is IMP-05.                                                                                               |
+| Web UI in a real browser (visual, a11y, screen reader)                      | Only HTTP- and module-level checks were run. Not required for IMP-01 acceptance; the UI shell and a11y checks are IMP-04 (AT-26).                                                                    |
+| Real `git clone`                                                            | No commit was made (none requested). The clean-copy method reproduces the tracked and untracked-not-ignored file set. Re-run `evidence/verify-clean-clone.sh` against a true clone after the commit. |
+| Alert/rollback simulation (AT-27 operations part)                           | IMP-05 / IMP-39.                                                                                                                                                                                     |
+| API fallback error handler (400 `MALFORMED_REQUEST` / 500 `INTERNAL_ERROR`) | Present but **untested**. No JSON body parser or throwing route exists yet, so neither branch is reachable. The error envelope and its tests are finalised in **IMP-03**.                            |
+
+## Defects found and fixed during testing
+
+See the [implementation log §4](implementation-log.md#4-issues-found-during-verification-and-their-resolution).
+There were 10 issues, all resolved before the final run, including one invalid test and
+one supply-chain bootstrap defect (pnpm pin under the release-age gate). No open defects.

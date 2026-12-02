@@ -1,0 +1,30 @@
+{
+  "name": "@billing/validation",
+  "version": "0.1.0",
+  "private": true,
+  "description": "API v1 contracts: Zod schemas, error envelope, pagination and OpenAPI (IMP-03). Platform-neutral (shared by web and API).",
+  "type": "module",
+  "exports": {
+    ".": {
+      "@billing/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "clean": "rm -rf dist",
+    "contracts:generate": "tsx generate-openapi.ts"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "tsx": "4.23.15"
+  }
+}
