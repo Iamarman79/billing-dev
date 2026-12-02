@@ -2,7 +2,7 @@
 
 **Status: Implemented, verified locally (including a live Supabase check), awaiting
 review.** _Not Done._ Human review is **mandatory** for auth, grants and migrations
-(IMP-007 §17). Not committed.
+(IMP-007 §17). Committed in `ca395c9`.
 
 | Acceptance clause              | Verdict                                                    |
 | ------------------------------ | ---------------------------------------------------------- |

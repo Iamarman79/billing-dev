@@ -1,6 +1,6 @@
 # IMP-09: Completion report
 
-**Status: Implemented, verified locally, awaiting review.** _Not Done._ Not committed.
+**Status: Implemented, verified locally, awaiting review.** _Not Done._ Committed in `ca395c9`.
 
 | Acceptance clause                    | Verdict                                                                                                                                                      |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |

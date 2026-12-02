@@ -1,7 +1,6 @@
 # IMP-08: Completion report
 
-**Status: Partially implemented. Verified locally, awaiting review.** _Not Done._ Not
-committed. Templates are not built (see below).
+**Status: Partially implemented. Verified locally, awaiting review.** _Not Done._ Committed in `ca395c9`. Templates are not built (see below).
 
 | Acceptance clause                           | Verdict                                                                                                                                                         |
 | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |

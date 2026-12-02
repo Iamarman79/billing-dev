@@ -1,7 +1,7 @@
 # IMP-10: Completion report
 
 **Status: Implemented, verified locally (automated), awaiting review and your manual
-test.** _Not Done._ Not committed.
+test.** _Not Done._ Committed in `ca395c9`.
 
 | Acceptance clause                               | Verdict                                                                                                                      |
 | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |

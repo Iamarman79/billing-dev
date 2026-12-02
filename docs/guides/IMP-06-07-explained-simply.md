@@ -139,7 +139,7 @@ browser window.
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | IMP-06 (ID checking, roles, invitations, audit) | ✅ Built, ~60 automated tests plus a live Supabase check. Awaiting review; reviewing sign-in code is **mandatory** under the project rules. |
 | IMP-07 (sign-in pages, Team, Activity)          | ✅ Built, 110 screen tests plus 49 browser tests. Awaiting **your real sign-in test** (section 3) and review.                               |
-| Saved in git?                                   | Sprint 1 is committed (`e2ea075`). **IMP-06/07 are not committed yet.** Say "commit IMP-06 and IMP-07" when you're happy.                   |
+| Saved in git?                                   | Sprint 1 is committed (`e2ea075`). IMP-06/07 are committed with IMP-08 to IMP-10 (`ca395c9`).                                               |
 
 **Next in the plan:** IMP-08, company settings: legal details, registrations, bank
 accounts, numbering.

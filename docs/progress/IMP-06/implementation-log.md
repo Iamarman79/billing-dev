@@ -1,7 +1,7 @@
 # IMP-06: Implementation log
 
 2026-12-02, on branch `feature/imp-06-07-identity`, which is based on commit `e2ea075`
-(Sprint 1 + D03). Not committed.
+(Sprint 1 + D03). Committed in `ca395c9`.
 
 ## Steps
 

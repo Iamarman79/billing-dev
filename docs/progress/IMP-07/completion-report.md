@@ -1,7 +1,7 @@
 # IMP-07: Completion report
 
 **Status: Implemented, verified locally (automated), awaiting review and your manual
-end-to-end sign-in test.** _Not Done._ Not committed.
+end-to-end sign-in test.** _Not Done._ Committed in `ca395c9`.
 
 | Acceptance clause                           | Verdict                                                                  |
 | ------------------------------------------- | ------------------------------------------------------------------------ |

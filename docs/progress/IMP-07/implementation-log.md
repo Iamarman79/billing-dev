@@ -1,6 +1,6 @@
 # IMP-07: Implementation log
 
-2026-12-02, branch `feature/imp-06-07-identity`. Not committed.
+2026-12-02, branch `feature/imp-06-07-identity`. Committed in `ca395c9`.
 
 - **Added:**
   - `@supabase/auth-js` 2.119.2 (auth-only library, smaller than the full SDK);

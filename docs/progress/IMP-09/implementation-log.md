@@ -1,6 +1,6 @@
 # IMP-09: Implementation log
 
-2026-12-02, branch `feature/imp-06-07-identity`. Not committed.
+2026-12-02, branch `feature/imp-06-07-identity`. Committed in `ca395c9`.
 
 - **Validation:** `packages/validation/src/directory.ts`, which covers client, contact,
   address, service and category contracts and `DirectoryQuery`. A registered Indian

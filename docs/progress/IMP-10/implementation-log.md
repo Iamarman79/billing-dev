@@ -1,6 +1,6 @@
 # IMP-10: Implementation log
 
-2026-12-02, branch `feature/imp-06-07-identity`. Not committed.
+2026-12-02, branch `feature/imp-06-07-identity`. Committed in `ca395c9`.
 
 - **New:**
   - pages `clients/{clients-page,client-detail-page,client-form}`,

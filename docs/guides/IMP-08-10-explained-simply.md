@@ -95,7 +95,7 @@ was over 60 minutes ago (your D03 rule).
 | IMP-09 (clients and services behind the scenes)               | ✅ Built and tested.                                                                                                                                               |
 | IMP-10 (the screens)                                          | ✅ Built; 17 screen tests and 16 browser tests (accessibility, phone size). Awaiting **your checklist run** (section 3).                                           |
 | All checks                                                    | The full local pipeline passes: 259 quick tests, 107 database tests, 63 browser tests, secret scan and dependency audit clean.                                     |
-| Saved in git?                                                 | **Not yet.** IMP-06 to IMP-10 are all uncommitted. Say "commit IMP-06 to IMP-10" when you're happy.                                                                |
+| Saved in git?                                                 | Yes: IMP-06 to IMP-10 are committed (`ca395c9`).                                                                                                                   |
 
 **Questions for you (no rush):**
 

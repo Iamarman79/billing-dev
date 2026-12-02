@@ -1,6 +1,6 @@
 # IMP-08: Implementation log
 
-2026-12-02, branch `feature/imp-06-07-identity`. Not committed.
+2026-12-02, branch `feature/imp-06-07-identity`. Committed in `ca395c9`.
 
 - **Migration** `20261203120000_m01b_company_directory`. Applied to the local dev
   database with `pnpm db:up` (forward-only; no reset).

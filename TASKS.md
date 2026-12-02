@@ -31,7 +31,7 @@ authorization. IMP-05 is blocked on provider accounts for real CI runs and stagi
 
 ## Sprint 2: Identity, settings & directory (E02, gate G1)
 
-**Sprint status: IMP-06, IMP-07, IMP-09 and IMP-10 implemented; IMP-08 partially implemented (templates not built). Branch `feature/imp-06-07-identity`, not committed.** Decision D03 recorded.
+**Sprint status: IMP-06, IMP-07, IMP-09 and IMP-10 implemented; IMP-08 partially implemented (templates not built). Committed as `ca395c9` on `feature/imp-06-07-identity`.** Decision D03 recorded.
 
 | Task   | Days | Title                                                                  | Depends on | Status                                                                                                        |
 | ------ | ---: | ---------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------- |
