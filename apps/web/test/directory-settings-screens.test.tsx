@@ -265,6 +265,15 @@ describe('Client details (S-04)', () => {
   });
 });
 
+describe('development test users', () => {
+  it('explain plainly why real data is refused', async () => {
+    mockApi(() => error(401, 'AUTH_REQUIRED', 'Authentication is required.'));
+    renderAt('/clients', 'ADMIN');
+    expect(await screen.findByText(/You are using a development test user/)).toBeTruthy();
+    expect(screen.queryByText('Authentication is required.')).toBeNull();
+  });
+});
+
 describe('Services (S-05)', () => {
   const SERVICE = {
     id: '00000000-0000-4000-8000-0000000000a1',

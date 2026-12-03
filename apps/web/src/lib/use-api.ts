@@ -16,7 +16,19 @@ export function useApi() {
       try {
         return await apiRequest(path, { ...options, token: await getAccessToken() });
       } catch (error) {
-        if (real && error instanceof ApiRequestError && error.status === 401) await signOut();
+        if (error instanceof ApiRequestError && error.status === 401) {
+          if (real) await signOut();
+          // Development test users have no real identity, so the API (correctly) refuses
+          // them. Say so plainly instead of a bare "Authentication is required."
+          else
+            throw new ApiRequestError(
+              401,
+              'AUTH_REQUIRED',
+              'You are using a development test user, which cannot load real data. Sign out, then sign in with your real email and password.',
+              [],
+              error.requestId,
+            );
+        }
         throw error;
       }
     },
