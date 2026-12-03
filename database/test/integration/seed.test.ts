@@ -71,8 +71,28 @@ describe('synthetic reseed (IMP-02 "safe reseed")', () => {
       expect(await readEnvironmentMarker(c)).toBe('test');
       expect(await seedSyntheticData(c, undefined, TEST_ENV)).toEqual({
         environment: 'test',
-        applied: [],
+        applied: ['billing-test-profiles'],
       });
+      // Reseeding is a no-op, and every seeded rule is clearly marked as a test.
+      await seedSyntheticData(c, undefined, TEST_ENV);
+      const profiles = await c.query<{ profile_key: string; status: string; components: string }>(
+        `SELECT p.profile_key, p.status, coalesce(string_agg(t.code || ' ' || t.rate::text, ', ' ORDER BY t.ordinal), '') AS components
+           FROM billing.tax_profiles p LEFT JOIN billing.tax_profile_components t ON t.profile_id = p.id
+          GROUP BY p.id ORDER BY p.profile_key`,
+      );
+      expect(profiles.rows).toEqual([
+        { profile_key: 'TEST-EXPORT-LUT-ZERO', status: 'APPROVED', components: '' },
+        { profile_key: 'TEST-GST-18-INTER', status: 'APPROVED', components: 'IGST 18.000000' },
+        {
+          profile_key: 'TEST-GST-18-INTRA',
+          status: 'APPROVED',
+          components: 'CGST 9.000000, SGST 9.000000',
+        },
+      ]);
+      const roles = await c.query(
+        `SELECT 1 FROM billing.user_roles ur JOIN billing.users u ON u.id = ur.user_id WHERE u.email = 'fixture-approver@example.test'`,
+      );
+      expect(roles.rowCount).toBe(0); // the fixture approver has no access
     } finally {
       await c.end();
     }

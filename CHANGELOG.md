@@ -6,6 +6,20 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added: IMP-11 billing data model and job/idempotency primitives (implemented, awaiting review)
+
+- **M02a migration:** versioned tax profiles and components (approved rows immutable,
+  no overlapping versions, GST and foreign VAT kept apart), export authorizations
+  (LUT/bond, evidence required), immutable exchange-rate observations, invoices, lines
+  and tax components (exact decimals, draft-only changes, tax totals reconciled at
+  commit, archived clients/services refused), private document metadata, jobs and
+  idempotency records.
+- **Job queue primitives:** enqueue, SKIP LOCKED claim with lease tokens, fencing,
+  backoff, review routing and lease reclaim.
+- **Idempotency helper** for financial commands (canonical request hash; replay; 409 on
+  a reused key).
+- **Synthetic seed:** clearly marked TEST tax profiles and a TEST USD→INR rate.
+
 ### Added: IMP-08 to IMP-10 settings and directory (implemented; IMP-08 templates not built)
 
 - **M01b company/directory migration:** versioned company details (published versions

@@ -8,7 +8,7 @@ A task is **Done** only when it is _accepted_: reviewed code, passing CI, QA evi
 and any required stakeholder approval. Agent claims alone never make a task Done.
 **Blocked** means the task is waiting on dependencies or approvals.
 
-_Last updated: 2026-12-02 (IMP-06 to IMP-10 implementation; Sprint 1 committed as e2ea075)._
+_Last updated: 2026-12-02 (IMP-11 implementation; IMP-06 to IMP-10 committed as ca395c9)._
 
 ## Sprint 1: Foundation & delivery skeleton (E01, gate G0)
 
@@ -43,13 +43,13 @@ authorization. IMP-05 is blocked on provider accounts for real CI runs and stagi
 
 ## Sprint 3: Drafts, tax & FX (E03, gate G2)
 
-| Task   | Days | Title                                                                     | Depends on         | Status  |
-| ------ | ---: | ------------------------------------------------------------------------- | ------------------ | ------- |
-| IMP-11 |    3 | M02a invoice header/lines/tax components, FX/export; M04a jobs primitives | 02, 08, 09         | Planned |
-| IMP-12 |    3 | Decimal billing engine                                                    | 11                 | Planned |
-| IMP-13 |    3 | Tax-context strategy: GST, non-GST, export/LUT, FX, effective dates       | 11, 12             | Planned |
-| IMP-14 |    3 | Draft API: revision, incomplete save, authoritative calculate             | 03, 09, 11, 12, 13 | Planned |
-| IMP-15 |    3 | S-07/08 invoice list/editor, preview, autosave, conflict recovery         | 04, 10, 14         | Planned |
+| Task   | Days | Title                                                                     | Depends on         | Status                                                                                                                                       |
+| ------ | ---: | ------------------------------------------------------------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| IMP-11 |    3 | M02a invoice header/lines/tax components, FX/export; M04a jobs primitives | 02, 08, 09         | **Implemented: verified locally, awaiting review** (migration/grants review mandatory; branch `feature/imp-11-billing-model`, not committed) |
+| IMP-12 |    3 | Decimal billing engine                                                    | 11                 | Planned                                                                                                                                      |
+| IMP-13 |    3 | Tax-context strategy: GST, non-GST, export/LUT, FX, effective dates       | 11, 12             | Planned                                                                                                                                      |
+| IMP-14 |    3 | Draft API: revision, incomplete save, authoritative calculate             | 03, 09, 11, 12, 13 | Planned                                                                                                                                      |
+| IMP-15 |    3 | S-07/08 invoice list/editor, preview, autosave, conflict recovery         | 04, 10, 14         | Planned                                                                                                                                      |
 
 ## Sprint 4: Approval, numbering & documents (E04, gate G3)
 

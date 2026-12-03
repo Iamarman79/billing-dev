@@ -1,5 +1,5 @@
 {
-  "$comment": "Expected privileges in the billing schema (IMP-02, SR-X01/X03). Integration tests fail if the database differs. Every grant added by a migration must be listed here and reviewed. IMP-06 (M01b identity): identity tables and append-only audit_logs; no DELETE is granted on any table. IMP-08/09: company, registrations, encrypted bank accounts, sequences and directory; column grants listed under `columns` (support never sees bank ciphertext).",
+  "$comment": "Expected privileges in the billing schema (IMP-02, SR-X01/X03). Integration tests fail if the database differs. Every grant added by a migration must be listed here and reviewed. IMP-06 (M01b identity): identity tables and append-only audit_logs; no DELETE is granted on any table. IMP-08/09: company, registrations, encrypted bank accounts, sequences and directory; column grants listed under `columns` (support never sees bank ciphertext). IMP-11 (M02a + early M04a): tax profiles, export authorizations, immutable exchange rates (INSERT only), invoices, documents, jobs (worker claims) and idempotency records (API only). The only DELETE grants are on invoice_items and invoice_taxes, for removing lines from DRAFT invoices; a trigger refuses any change once the invoice leaves DRAFT.",
   "schemaUsage": ["billing_api", "billing_support", "billing_worker"],
   "relations": {
     "audit_logs": {
@@ -40,14 +40,52 @@
       "billing_support": ["SELECT"],
       "billing_worker": ["SELECT"]
     },
+    "documents": {
+      "billing_api": ["INSERT", "SELECT", "UPDATE"],
+      "billing_support": ["SELECT"],
+      "billing_worker": ["SELECT", "UPDATE"]
+    },
+    "exchange_rates": {
+      "billing_api": ["INSERT", "SELECT"],
+      "billing_support": ["SELECT"],
+      "billing_worker": ["SELECT"]
+    },
+    "export_authorizations": {
+      "billing_api": ["INSERT", "SELECT", "UPDATE"],
+      "billing_support": ["SELECT"],
+      "billing_worker": ["SELECT"]
+    },
+    "idempotency_records": {
+      "billing_api": ["INSERT", "SELECT", "UPDATE"]
+    },
     "invitations": {
       "billing_api": ["INSERT", "SELECT", "UPDATE"],
       "billing_support": ["SELECT"]
+    },
+    "invoice_items": {
+      "billing_api": ["DELETE", "INSERT", "SELECT", "UPDATE"],
+      "billing_support": ["SELECT"],
+      "billing_worker": ["SELECT"]
     },
     "invoice_sequences": {
       "billing_api": ["INSERT", "SELECT", "UPDATE"],
       "billing_support": ["SELECT"],
       "billing_worker": ["SELECT"]
+    },
+    "invoice_taxes": {
+      "billing_api": ["DELETE", "INSERT", "SELECT", "UPDATE"],
+      "billing_support": ["SELECT"],
+      "billing_worker": ["SELECT"]
+    },
+    "invoices": {
+      "billing_api": ["INSERT", "SELECT", "UPDATE"],
+      "billing_support": ["SELECT"],
+      "billing_worker": ["SELECT"]
+    },
+    "jobs": {
+      "billing_api": ["INSERT", "SELECT"],
+      "billing_support": ["SELECT"],
+      "billing_worker": ["INSERT", "SELECT", "UPDATE"]
     },
     "permissions": {
       "billing_api": ["SELECT"],
@@ -70,6 +108,16 @@
       "billing_worker": ["SELECT"]
     },
     "services": {
+      "billing_api": ["INSERT", "SELECT", "UPDATE"],
+      "billing_support": ["SELECT"],
+      "billing_worker": ["SELECT"]
+    },
+    "tax_profile_components": {
+      "billing_api": ["INSERT", "SELECT", "UPDATE"],
+      "billing_support": ["SELECT"],
+      "billing_worker": ["SELECT"]
+    },
+    "tax_profiles": {
       "billing_api": ["INSERT", "SELECT", "UPDATE"],
       "billing_support": ["SELECT"],
       "billing_worker": ["SELECT"]

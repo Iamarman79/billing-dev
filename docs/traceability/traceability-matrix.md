@@ -8,7 +8,7 @@ Status values: planned → in progress → implemented → verified → accepted
 "Verified (local)" means it was checked by the implementer on a local machine. It
 is not CI evidence and not QA acceptance.
 
-_Last updated: 2026-12-02 (IMP-03 to IMP-10)._
+_Last updated: 2026-12-02 (IMP-03 to IMP-11)._
 
 ## Requirement → implementation → evidence
 
@@ -40,6 +40,9 @@ _Last updated: 2026-12-02 (IMP-03 to IMP-10)._
 | SR-02.1 versioned settings                            | Company details, registrations, banks, currencies and sequences versioned or append-only; published versions immutable; issuing blocked until configured                  | 08, 10                        | Implemented (local): DB triggers + API + UI; readiness check; templates not built                                                                              |
 | SR-03 directory                                       | Clients, contacts, addresses, services, categories; search; archive instead of delete; archived not selectable                                                            | 09, 10                        | Implemented (local): API + UI; no DELETE grant or route                                                                                                        |
 | BSD-006 §06 bank data                                 | Encrypt account numbers at rest; show masked only                                                                                                                         | 08                            | Implemented (local): AES-256-GCM; masked in API, audit and logs (tested)                                                                                       |
+| SR-05 tax and FX data                                 | Versioned approved tax rules; immutable FX observations; exact decimal storage                                                                                            | 11 (+12, 13)                  | Implemented (local): schema, triggers and tests; calculation pending (IMP-12)                                                                                  |
+| SR-04 invoice drafts (data)                           | Header, lines and tax components; incomplete drafts; changes only while DRAFT                                                                                             | 11 (+14, 15)                  | Implemented (local): schema and guards; API pending (IMP-14)                                                                                                   |
+| SR-X02 idempotency and jobs                           | Idempotent financial commands; durable outbox with leases and fencing                                                                                                     | 11 (+18)                      | Implemented (local): primitives and tests; worker loop pending (IMP-18)                                                                                        |
 
 ## Acceptance tests
 
@@ -64,4 +67,5 @@ _Last updated: 2026-12-02 (IMP-03 to IMP-10)._
 | IMP-08           | SR-02; AT-02/21                             | Partially implemented: verified locally; templates not built               |
 | IMP-09           | SR-03; AT-03/22                             | Implemented: verified locally, awaiting review                             |
 | IMP-10           | SR-02/03; AT-02/03/26                       | Implemented: verified locally (automated); manual test pending             |
-| IMP-11 to IMP-40 | See IMP-007 §19–21                          | Planned                                                                    |
+| IMP-11           | SR-04/05/X02; AT-04/05/23                   | Implemented: verified locally, awaiting review                             |
+| IMP-12 to IMP-40 | See IMP-007 §19–21                          | Planned                                                                    |

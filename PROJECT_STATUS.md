@@ -31,6 +31,13 @@ _Last updated: 2026-12-02. Source of truth for tasks: [TASKS.md](TASKS.md)._
 | IMP-09 | Implemented: verified locally, awaiting review               | Clients, contacts, addresses, services, categories: search, keyset paging, duplicate warning, revisions, archive (no delete). [Report](docs/progress/IMP-09/completion-report.md)                                                                                              |
 | IMP-10 | Implemented: verified locally; manual test pending           | S-04 clients + details, S-05 services, S-17 company/tax/numbering, pickers; `ci:local` passes: 259 unit, 107 integration, 63 browser. [Report](docs/progress/IMP-10/completion-report.md)                                                                                      |
 
+## Sprint 3 progress
+
+| Task             | Status                                         | Notes                                                                                                                                                                                                                                                                                                                                    |
+| ---------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| IMP-11           | Implemented: verified locally, awaiting review | M02a billing tables (versioned tax profiles, export authorizations, immutable FX rates, invoices, lines, tax components, documents) plus job queue and idempotency primitives; 89 DB + 48 API integration tests. Not committed; migration not yet applied to the local dev database. [Report](docs/progress/IMP-11/completion-report.md) |
+| IMP-12 to IMP-15 | Planned                                        |                                                                                                                                                                                                                                                                                                                                          |
+
 ## What exists today
 
 - A pnpm workspace on Node 26.14.0 LTS and pnpm 12.24.0, with exact pins, a 3-day
@@ -56,19 +63,20 @@ _Last updated: 2026-12-02. Source of truth for tasks: [TASKS.md](TASKS.md)._
 
 ## Pending approvals
 
-| #   | Item                                                                                  | Owner                  |
-| --- | ------------------------------------------------------------------------------------- | ---------------------- |
-| 1   | IMP-01 code review and merge                                                          | Engineering lead       |
-| 2   | ADR-0001 (runtime and toolchain pinning, release-age policy)                          | Engineering lead       |
-| 3   | `AGENTS.md` draft (derived from IMP-007 §17)                                          | Engineering lead       |
-| 4   | Independent clean-clone validation (IMP-007 §06)                                      | QA                     |
-| 5   | Docs folder convention (`docs/decisions` vs `docs/adr`; `docs/progress/<task>`)       | Engineering lead       |
-| 6   | IMP-02 code review, including the **mandatory** review of M01a grants/roles; ADR-0002 | Engineering lead       |
-| 7   | Database provisioning runbook (draft) before any Supabase project is provisioned      | Engineering lead + Ops |
-| 8   | QA validation of the isolated fixture lifecycle (IMP-007 §06)                         | QA                     |
-| 9   | IMP-08 **templates** scope: build now, or move to document generation (IMP-18/19)     | Product + Engineering  |
-| 10  | IMP-08 migration/grants review (mandatory); encryption-key handling per environment   | Engineering lead       |
-| 11  | Numbering format and yearly restart (D02); readiness rules                            | Finance                |
+| #   | Item                                                                                              | Owner                      |
+| --- | ------------------------------------------------------------------------------------------------- | -------------------------- |
+| 1   | IMP-01 code review and merge                                                                      | Engineering lead           |
+| 2   | ADR-0001 (runtime and toolchain pinning, release-age policy)                                      | Engineering lead           |
+| 3   | `AGENTS.md` draft (derived from IMP-007 §17)                                                      | Engineering lead           |
+| 4   | Independent clean-clone validation (IMP-007 §06)                                                  | QA                         |
+| 5   | Docs folder convention (`docs/decisions` vs `docs/adr`; `docs/progress/<task>`)                   | Engineering lead           |
+| 6   | IMP-02 code review, including the **mandatory** review of M01a grants/roles; ADR-0002             | Engineering lead           |
+| 7   | Database provisioning runbook (draft) before any Supabase project is provisioned                  | Engineering lead + Ops     |
+| 8   | QA validation of the isolated fixture lifecycle (IMP-007 §06)                                     | QA                         |
+| 9   | IMP-08 **templates** scope: build now, or move to document generation (IMP-18/19)                 | Product + Engineering      |
+| 10  | IMP-08 migration/grants review (mandatory); encryption-key handling per environment               | Engineering lead           |
+| 11  | Numbering format and yearly restart (D02); readiness rules                                        | Finance                    |
+| 12  | IMP-11 migration/grants review (mandatory), incl. DELETE on draft lines; tax treatment list (D01) | Engineering lead + Finance |
 
 ## Decisions (IMP-007 §18)
 

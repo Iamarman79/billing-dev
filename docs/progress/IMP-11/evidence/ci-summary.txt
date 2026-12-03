@@ -1,0 +1,20 @@
+ci3.log:packages/shared test:  Test Files  2 passed (2)
+ci3.log:packages/shared test:       Tests  8 passed (8)
+ci3.log:packages/validation test:  Test Files  2 passed (2)
+ci3.log:packages/validation test:       Tests  34 passed (34)
+ci3.log:database test:  Test Files  2 passed (2)
+ci3.log:database test:       Tests  16 passed (16)
+ci3.log:apps/worker test:  Test Files  3 passed (3)
+ci3.log:apps/worker test:       Tests  11 passed (11)
+ci3.log:apps/api test:  Test Files  5 passed (5)
+ci3.log:apps/api test:       Tests  58 passed (58)
+ci3.log:apps/web test:  Test Files  5 passed (5)
+ci3.log:apps/web test:       Tests  132 passed (132)
+ci3.log: Test Files  9 passed (9)
+ci3.log:      Tests  89 passed (89)
+ci3.log: Test Files  3 passed (3)
+ci3.log:      Tests  48 passed (48)
+ci3b.log:  2 passed (3.4s)
+ci3b.log:11:43PM INF no leaks found
+ci3b.log:11:43PM INF no leaks found
+ci3b.log:No known vulnerabilities found
