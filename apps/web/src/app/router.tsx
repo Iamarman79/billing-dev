@@ -1,14 +1,35 @@
+import {
+  EditQuotePage,
+  NewQuotePage,
+  QuoteDetailPage,
+  QuotesPage,
+} from '../pages/quotes/quotes-page.js';
+import {
+  CreditNoteDetailPage,
+  CreditNotesPage,
+  NewCreditNotePage,
+} from '../pages/credits/credit-notes-page.js';
 import { type ReactNode, useEffect } from 'react';
 import { Navigate, type RouteObject, useLocation } from 'react-router';
 import { AppShell } from '../components/shell/app-shell.js';
 import { DashboardPage } from '../pages/dashboard-page.js';
 import { ActivityPage } from '../pages/activity-page.js';
 import { ClientDetailPage } from '../pages/clients/client-detail-page.js';
+import { InvoiceDetailPage } from '../pages/invoices/invoice-detail-page.js';
+import { InvoiceEditorPage, NewInvoicePage } from '../pages/invoices/invoice-editor-page.js';
+import { InvoiceReviewPage } from '../pages/invoices/invoice-review-page.js';
+import { InvoicesPage } from '../pages/invoices/invoices-page.js';
+import {
+  PaymentDetailPage,
+  PaymentsPage,
+  RecordPaymentPage,
+} from '../pages/payments/payments-page.js';
 import { ClientsPage } from '../pages/clients/clients-page.js';
 import { ServicesPage } from '../pages/services/services-page.js';
 import { CompanySettingsPage } from '../pages/settings/company-settings-page.js';
 import { NumberingSettingsPage } from '../pages/settings/numbering-settings-page.js';
 import { TaxSettingsPage } from '../pages/settings/tax-settings-page.js';
+import { TemplateSettingsPage } from '../pages/settings/template-settings-page.js';
 import { InvitePage } from '../pages/invite-page.js';
 import { MfaPage } from '../pages/mfa-page.js';
 import { RecoverPage } from '../pages/recover-page.js';
@@ -86,6 +107,22 @@ function screenElement(screen: Screen): ReactNode {
 
 /** Routes with a delivered screen (IMP-10); the rest render ScreenPlaceholder. */
 const REAL_SCREENS: Record<string, () => ReactNode> = {
+  '/quotations': () => <QuotesPage />,
+  '/quotations/new': () => <NewQuotePage />,
+  '/quotations/:quoteId': () => <QuoteDetailPage />,
+  '/quotations/:quoteId/edit': () => <EditQuotePage />,
+  '/credit-notes': () => <CreditNotesPage />,
+  '/credit-notes/new': () => <NewCreditNotePage />,
+  '/credit-notes/:creditNoteId': () => <CreditNoteDetailPage />,
+  '/payments': () => <PaymentsPage />,
+  '/payments/new': () => <RecordPaymentPage />,
+  '/payments/:paymentId': () => <PaymentDetailPage />,
+  '/settings/template': () => <TemplateSettingsPage />,
+  '/invoices': () => <InvoicesPage />,
+  '/invoices/new': () => <NewInvoicePage />,
+  '/invoices/:invoiceId/edit': () => <InvoiceEditorPage />,
+  '/invoices/:invoiceId/review': () => <InvoiceReviewPage />,
+  '/invoices/:invoiceId': () => <InvoiceDetailPage />,
   '/clients': () => <ClientsPage />,
   '/clients/:clientId': () => <ClientDetailPage />,
   '/services': () => <ServicesPage />,

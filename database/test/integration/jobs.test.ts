@@ -55,7 +55,12 @@ describe('durable jobs', () => {
     });
     expect(first.created).toBe(true);
     expect(again).toEqual({ id: first.id, created: false });
-    expect(await sqlState(api, `UPDATE billing.jobs SET status = 'RUNNING'`)).toBe(DENIED);
+    // The API may only requeue reviewed jobs (IMP-18): never run them or edit payloads.
+    expect(await sqlState(api, `UPDATE billing.jobs SET status = 'RUNNING'`)).toBe('23514');
+    expect(await sqlState(api, `UPDATE billing.jobs SET payload = '{}'`)).toBe(DENIED);
+    expect(await sqlState(api, `UPDATE billing.jobs SET lease_token = gen_random_uuid()`)).toBe(
+      DENIED,
+    );
     expect(await sqlState(api, 'DELETE FROM billing.jobs')).toBe(DENIED);
     // Payloads carry resource IDs only: objects, and small.
     expect(

@@ -328,6 +328,34 @@ describe('identity, team and audit API (IMP-06)', () => {
       expect(ok.body).toMatchObject({ data: { role: 'STAFF', mfa: { required: false } } });
     });
 
+    it('an account that existed before its invitation accepts it at sign-in, with the invited name', async () => {
+      // Bootstrap case: the provider account already existed, so no invite email (and no
+      // provider id) was recorded. Signing in with the matching verified email accepts it.
+      const early: Person = { sub: randomUUID(), email: 'early.finance@example.test' };
+      await pool.query(
+        `INSERT INTO billing.invitations (email, display_name, role_id, expires_at)
+         SELECT $1, 'Early Finance', id, now() + interval '72 hours' FROM billing.roles WHERE code = 'FINANCE'`,
+        [early.email],
+      );
+      const res = await request(app)
+        .post('/api/v1/invitations/accept')
+        .set(await as(early, { aal: 'aal1' }))
+        .send({});
+      expect(res.status, JSON.stringify(res.body)).toBe(200);
+      expect(res.body).toMatchObject({
+        data: { user: { displayName: 'Early Finance' }, role: 'FINANCE', mfa: { required: true } },
+      });
+      // Single use: a second attempt finds nothing.
+      expectError(
+        await request(app)
+          .post('/api/v1/invitations/accept')
+          .set(await as(early, { aal: 'aal1' }))
+          .send({}),
+        409,
+        'INVITATION_UNAVAILABLE',
+      );
+    });
+
     it('non-admins are denied team and audit access, and the denial is audited (SR-10.1)', async () => {
       expectError(
         await request(app)

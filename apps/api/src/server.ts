@@ -1,5 +1,7 @@
 import {
   createDatabaseCheck,
+  createSchemaCheck,
+  missingRelations,
   createEnvironmentCheck,
   createRuntimePool,
   databaseNotConfigured,
@@ -7,15 +9,14 @@ import {
 import { createLogger } from '@billing/shared';
 import { MFA_REQUIRED_ROLES } from '@billing/validation';
 import { createApp } from './app.js';
+import { registerFileRoute } from './invoices/documents.js';
+import { registerApiRoutes } from './routes.js';
 import { loadApiConfig } from './config.js';
 import { createSupabaseIdentityProvider } from './identity/identity-provider.js';
-import { createDirectoryRepository } from './directory/repository.js';
-import { registerDirectoryRoutes } from './directory/routes.js';
+import { createLocalObjectStore } from '@billing/shared/server';
+import type { Router } from 'express';
 import { createIdentityRepository } from './identity/repository.js';
 import { createFieldCipher } from './lib/field-cipher.js';
-import { createSettingsRepository } from './settings/repository.js';
-import { registerSettingsRoutes } from './settings/routes.js';
-import { registerIdentityRoutes } from './identity/routes.js';
 import { createSupabaseTokenVerifier } from './identity/token-verifier.js';
 
 const config = loadApiConfig();
@@ -36,6 +37,17 @@ const pool =
 if (pool === undefined) {
   logger.warn(
     'DATABASE_URL not set; readiness reports the database as degraded (run `pnpm db:up`)',
+  );
+} else {
+  // Catch a database that is behind the code before anyone hits a confusing 500.
+  void missingRelations(pool).then(
+    (missing) => {
+      if (missing.length > 0)
+        logger.error('database schema is behind the code: stop the app and run `pnpm db:up`', {
+          missing: missing.join(','),
+        });
+    },
+    () => undefined,
   );
 }
 
@@ -71,23 +83,28 @@ const app = createApp({
         verifyToken: createSupabaseTokenVerifier({ supabaseUrl: config.supabaseUrl }),
         loadPrincipal: (identity) => repo.loadPrincipal(identity),
         mfaRoles: MFA_REQUIRED_ROLES,
+        ...(pool === undefined
+          ? {}
+          : {
+              publicRoutes: (router: Router) => {
+                registerFileRoute(router, {
+                  pool,
+                  store:
+                    config.objectStoreDir === undefined
+                      ? null
+                      : createLocalObjectStore(config.objectStoreDir),
+                  secret: config.cursorSecret,
+                });
+              },
+            }),
         routes: (router, ctx) => {
-          registerIdentityRoutes(router, {
-            repo,
-            idp,
-            logger: ctx.logger,
-            cursorSecret: ctx.cursorSecret,
-            inviteRedirectUrl: `${config.webAppUrl}/invite`,
-          });
           if (pool === undefined) return; // unreachable: authentication requires the database
-          registerSettingsRoutes(router, {
-            repo: createSettingsRepository(pool, cipher),
-            logger: ctx.logger,
-          });
-          registerDirectoryRoutes(router, {
-            repo: createDirectoryRepository(pool),
-            logger: ctx.logger,
-            cursorSecret: ctx.cursorSecret,
+          registerApiRoutes(router, ctx, {
+            pool,
+            identity: repo,
+            idp,
+            cipher,
+            webAppUrl: config.webAppUrl,
           });
         },
       }
@@ -96,6 +113,12 @@ const app = createApp({
     pool === undefined
       ? [databaseNotConfigured]
       : [
+          // Database behind the code (migrations not applied) → not ready, with a hint.
+          createSchemaCheck(pool, (missing) => {
+            logger.error('database schema is behind the code: run `pnpm db:up`', {
+              missing: missing.join(','),
+            });
+          }),
           createDatabaseCheck(pool, {
             onFailure: (code) => {
               logger.warn('database readiness check failed', { code });

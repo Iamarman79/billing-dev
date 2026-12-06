@@ -4,6 +4,7 @@ import {
   parseAppEnvironment,
   parseRuntimeDatabaseUrl,
 } from '@billing/database';
+import path from 'node:path';
 import { type LogLevel, parseLogLevel } from '@billing/shared';
 
 export interface WorkerConfig {
@@ -17,6 +18,12 @@ export interface WorkerConfig {
   readonly appEnv: AppEnvironment;
   /** Runtime connection as billing_worker (IMP-02). Optional in development only. */
   readonly databaseUrl?: string;
+  /** Private document storage folder (IMP-19). Defaults to `.local/objects` outside production. */
+  readonly objectStoreDir?: string;
+  /** Field-encryption key, to print full bank account numbers on PDFs (IMP-08/19). */
+  readonly dataEncryptionKey?: string;
+  /** Chromium executable for PDF rendering; defaults to Playwright's installed Chromium. */
+  readonly pdfBrowserPath?: string;
 }
 
 export class ConfigError extends Error {
@@ -47,6 +54,15 @@ function wrap<T>(fn: () => T): T {
   }
 }
 
+function optionalPath<K extends string>(
+  key: K,
+  raw: string | undefined,
+  fallback: string | undefined,
+): Partial<Record<K, string>> {
+  const value = raw?.trim() || fallback;
+  return value === undefined ? {} : ({ [key]: value } as Record<K, string>);
+}
+
 export function loadWorkerConfig(env: NodeJS.ProcessEnv = process.env): WorkerConfig {
   const isProduction = env.NODE_ENV === 'production';
   const databaseUrl = wrap(() =>
@@ -72,5 +88,12 @@ export function loadWorkerConfig(env: NodeJS.ProcessEnv = process.env): WorkerCo
     production: isProduction,
     appEnv,
     ...(databaseUrl === undefined ? {} : { databaseUrl }),
+    ...optionalPath(
+      'objectStoreDir',
+      env.OBJECT_STORE_DIR,
+      isProduction ? undefined : path.resolve(process.cwd(), '../../.local/objects'),
+    ),
+    ...optionalPath('dataEncryptionKey', env.DATA_ENCRYPTION_KEY, undefined),
+    ...optionalPath('pdfBrowserPath', env.PDF_BROWSER_PATH, undefined),
   };
 }

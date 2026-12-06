@@ -5,7 +5,7 @@
     "outDir": "dist",
     "declaration": true,
     "sourceMap": true,
-    "types": [],
+    "types": ["node"],
     "customConditions": []
   },
   "include": ["src"]

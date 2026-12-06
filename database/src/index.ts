@@ -7,3 +7,4 @@ export * from './runtime.js';
 export * from './seed.js';
 export * from './urls.js';
 export * from './jobs.js';
+export * from './schema-check.js';

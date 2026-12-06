@@ -13,13 +13,14 @@ export function SelectField({
 }) {
   const id = useId();
   return (
-    <div className={cn('flex flex-col gap-1', className)}>
+    <div className={cn('flex min-w-0 max-w-full flex-col gap-1', className)}>
       <label htmlFor={id} className="text-label font-medium">
         {label}
       </label>
       <select
         id={id}
-        className="h-10 rounded-[var(--radius-control)] border border-input-border bg-surface px-3 text-body max-md:min-h-11 max-md:text-base"
+        // w-full + min-w-0: a native select is otherwise as wide as its longest option.
+        className="h-10 w-full min-w-0 rounded-[var(--radius-control)] border border-input-border bg-surface px-3 text-body max-md:min-h-11 max-md:text-base"
         {...props}
       >
         {options.map((o) => (

@@ -8,7 +8,7 @@ Status values: planned → in progress → implemented → verified → accepted
 "Verified (local)" means it was checked by the implementer on a local machine. It
 is not CI evidence and not QA acceptance.
 
-_Last updated: 2026-12-02 (IMP-03 to IMP-11)._
+_Last updated: 2026-12-03 (IMP-03 to IMP-30)._
 
 ## Requirement → implementation → evidence
 
@@ -40,9 +40,12 @@ _Last updated: 2026-12-02 (IMP-03 to IMP-11)._
 | SR-02.1 versioned settings                            | Company details, registrations, banks, currencies and sequences versioned or append-only; published versions immutable; issuing blocked until configured                  | 08, 10                        | Implemented (local): DB triggers + API + UI; readiness check; templates not built                                                                              |
 | SR-03 directory                                       | Clients, contacts, addresses, services, categories; search; archive instead of delete; archived not selectable                                                            | 09, 10                        | Implemented (local): API + UI; no DELETE grant or route                                                                                                        |
 | BSD-006 §06 bank data                                 | Encrypt account numbers at rest; show masked only                                                                                                                         | 08                            | Implemented (local): AES-256-GCM; masked in API, audit and logs (tested)                                                                                       |
-| SR-05 tax and FX data                                 | Versioned approved tax rules; immutable FX observations; exact decimal storage                                                                                            | 11 (+12, 13)                  | Implemented (local): schema, triggers and tests; calculation pending (IMP-12)                                                                                  |
-| SR-04 invoice drafts (data)                           | Header, lines and tax components; incomplete drafts; changes only while DRAFT                                                                                             | 11 (+14, 15)                  | Implemented (local): schema and guards; API pending (IMP-14)                                                                                                   |
+| SR-05 tax and FX data                                 | Versioned approved tax rules; immutable FX observations; exact decimal storage                                                                                            | 11 (+12, 13)                  | Implemented (local): schema (11), exact calculation engine (12), tax-context strategy (13); finance approval of fixtures and rules pending                     |
+| SR-04 invoice drafts (data)                           | Header, lines and tax components; incomplete drafts; changes only while DRAFT                                                                                             | 11 (+14, 15)                  | Implemented (local): schema (11) and draft API (14); editor pending (IMP-15)                                                                                   |
 | SR-X02 idempotency and jobs                           | Idempotent financial commands; durable outbox with leases and fencing                                                                                                     | 11 (+18)                      | Implemented (local): primitives and tests; worker loop pending (IMP-18)                                                                                        |
+| SR-06 lifecycle and numbering                         | Exact-revision approval, maker-checker, atomic issue with number and snapshot, no number reuse, controlled cancellation                                                   | 16, 17, 20                    | Implemented (local): DB guards + TX-01 + screens; cancellation rule pending D02                                                                                |
+| SR-05.3 statutory registration                        | IRP registration before issue where required; reconcile unknown outcomes with the same number                                                                             | 16, 18                        | Implemented (local) with a mock IRP; real provider pending                                                                                                     |
+| SR-07 documents                                       | Versioned A4 PDF from the snapshot; private storage; signed download; retry without a new invoice                                                                         | 19, 20                        | Implemented (local); human PDF inspection and production storage pending                                                                                       |
 
 ## Acceptance tests
 
@@ -68,4 +71,23 @@ _Last updated: 2026-12-02 (IMP-03 to IMP-11)._
 | IMP-09           | SR-03; AT-03/22                             | Implemented: verified locally, awaiting review                             |
 | IMP-10           | SR-02/03; AT-02/03/26                       | Implemented: verified locally (automated); manual test pending             |
 | IMP-11           | SR-04/05/X02; AT-04/05/23                   | Implemented: verified locally, awaiting review                             |
-| IMP-12 to IMP-40 | See IMP-007 §19–21                          | Planned                                                                    |
+| IMP-12           | SR-05.2/4; AT-05/08                         | Implemented: verified locally; fixtures await finance approval             |
+| IMP-13           | SR-05; AT-05/06/08                          | Implemented: verified locally; rules await finance confirmation            |
+| IMP-14           | SR-04; AT-03/04/18                          | Implemented: verified locally, awaiting review                             |
+| IMP-15           | SR-04/05/09; AT-04/18/26                    | Implemented: verified locally (automated); manual test pending             |
+| IMP-16           | SR-06/X03; AT-09/10/21/22                   | Implemented: verified locally, awaiting review                             |
+| IMP-17           | SR-06; AT-09/10                             | Implemented: verified locally; cancellation rule pending D02               |
+| IMP-18           | SR-05.3/X02; AT-07/23                       | Implemented: verified locally (mock IRP)                                   |
+| IMP-19           | SR-07; AT-11/22                             | Implemented: verified locally; PDF inspection pending                      |
+| IMP-20           | SR-06/07; AT-07/09/11                       | Implemented: verified locally (automated); manual test pending             |
+| IMP-21           | SR-08.1–3, SR-X03; AT-12/13                 | Implemented: verified locally, awaiting review                             |
+| IMP-22           | SR-08; AT-12/13/26                          | Implemented: verified locally (automated); manual test pending             |
+| IMP-23           | SR-09/10; AT-20/21                          | Implemented: verified locally, awaiting review                             |
+| IMP-24           | SR-X01/X03; AT-09/10/12/13/21/22/26         | Partially implemented: verified locally; staging drill blocked (IMP-05)    |
+| IMP-25           | NFR-07; AT-26/27                            | Partially implemented: documents drafted; walkthrough and decision blocked |
+| IMP-26           | SR-12.1–2, SR-15 (schema); AT-14            | Implemented: verified locally, awaiting review                             |
+| IMP-27           | SR-12, SR-15.1–2; AT-14/15                  | Implemented: verified locally (automated); PDFs and manual test pending    |
+| IMP-28           | SR-11.1–2; AT-17                            | Implemented: verified locally, awaiting review                             |
+| IMP-29           | SR-11; AT-17/26                             | Implemented: verified locally (automated); manual test pending             |
+| IMP-30           | SR-08/11/12/15; AT-12–15/17                 | Partially implemented: regression passed; finance sign-off pending         |
+| IMP-31 to IMP-40 | See IMP-007 §19–21                          | Planned                                                                    |

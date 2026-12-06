@@ -7,6 +7,10 @@ import './health.js';
 import './identity.js';
 import './settings.js';
 import './directory.js';
+import './invoices.js';
+import './payments.js';
+import './credits.js';
+import './quotes.js';
 
 export const API_VERSION = 'v1';
 export const API_BASE_PATH = '/api/v1';
@@ -630,6 +634,248 @@ function directoryPaths(): JsonObject {
   };
 }
 
+/** Lifecycle commands (IMP-17; SR-06; AT-09/10). Each returns the invoice as it now is. */
+function lifecyclePaths(
+  errors: JsonObject,
+  draft: (d: string, s?: string) => JsonObject,
+): JsonObject {
+  const cmd = (summary: string, permission: string, body: string, key = false): JsonObject => ({
+    post: {
+      tags: ['Invoices'],
+      summary,
+      description: `Requires ${permission}.${key ? ' Needs an Idempotency-Key: a retry returns the original result.' : ''} Audited.`,
+      parameters: [
+        pathId('id'),
+        ...(key ? [{ $ref: '#/components/parameters/IdempotencyKey' }] : []),
+      ],
+      requestBody: jsonBody(body),
+      responses: draft('The invoice.'),
+    },
+  });
+  return {
+    '/invoices/{id}/submit': cmd(
+      'Submit a complete draft for approval (DRAFT → PENDING_APPROVAL)',
+      'invoice.submit',
+      'InvoiceAction',
+    ),
+    '/invoices/{id}/return': cmd(
+      'Return to draft with a reason',
+      'invoice.approve',
+      'InvoiceReasonAction',
+    ),
+    '/invoices/{id}/approve': cmd(
+      'Approve the exact submitted revision (never your own: maker-checker)',
+      'invoice.approve',
+      'InvoiceAction',
+    ),
+    '/invoices/{id}/reopen': cmd(
+      'Revoke an approval to edit again (new revision)',
+      'invoice.approve',
+      'InvoiceReasonAction',
+    ),
+    '/invoices/{id}/issue': cmd(
+      'Issue: reserve the official number, freeze the snapshot, queue the PDF or IRP registration',
+      'invoice.issue',
+      'InvoiceAction',
+      true,
+    ),
+    '/invoices/{id}/cancel': cmd(
+      'Cancel an issued invoice within the approved window (number becomes void)',
+      'invoice.issue',
+      'InvoiceReasonAction',
+      true,
+    ),
+  };
+}
+
+/** Invoice drafts (IMP-14; SR-04; AT-03/04/18). Submit/approve/issue arrive with IMP-17. */
+function invoicePaths(): JsonObject {
+  const errors = standardErrors('400', '401', '403', '404', '409', '422', '503');
+  const draft = (description: string, status = '200'): JsonObject => ({
+    [status]: dataResponse(description, ref('InvoiceDraft')),
+    ...errors,
+  });
+  return {
+    '/invoices': {
+      get: {
+        tags: ['Invoices'],
+        summary: 'Invoices, newest first',
+        description: 'Requires invoice.read (all roles; D03 #3).',
+        parameters: [
+          { $ref: '#/components/parameters/Limit' },
+          { $ref: '#/components/parameters/Cursor' },
+          { name: 'state', in: 'query', required: false, schema: { type: 'string' } },
+          {
+            name: 'clientId',
+            in: 'query',
+            required: false,
+            schema: { type: 'string', format: 'uuid' },
+          },
+        ],
+        responses: {
+          '200': {
+            description: 'A page of invoices.',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['data', 'nextCursor', 'requestId'],
+                  additionalProperties: false,
+                  properties: {
+                    data: { type: 'array', items: ref('InvoiceSummary') },
+                    nextCursor: { type: ['string', 'null'] },
+                    requestId: { type: 'string', format: 'uuid' },
+                  },
+                },
+              },
+            },
+          },
+          ...standardErrors('401', '403', '422', '503'),
+        },
+      },
+      post: {
+        tags: ['Invoices'],
+        summary: 'Create a draft (client and service defaults copied; incomplete allowed)',
+        description:
+          'Requires invoice.create and an Idempotency-Key header (a retry returns the same draft; a different body with the same key is 409). Audited.',
+        parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }],
+        requestBody: jsonBody('InvoiceDraftInput'),
+        responses: draft('Created draft with server totals and open issues.', '201'),
+      },
+    },
+    '/invoices/preview': {
+      post: {
+        tags: ['Invoices'],
+        summary: 'Authoritative calculation of unsaved content (nothing stored)',
+        description: 'Requires invoice.create.',
+        requestBody: jsonBody('InvoiceDraftInput'),
+        responses: { '200': dataResponse('Calculation.', ref('InvoicePreview')), ...errors },
+      },
+    },
+    '/invoices/{id}': {
+      get: {
+        tags: ['Invoices'],
+        summary: 'A draft or invoice with lines, server totals and open issues',
+        description: 'Requires invoice.read.',
+        parameters: [pathId('id')],
+        responses: draft('Invoice.'),
+      },
+      put: {
+        tags: ['Invoices'],
+        summary: 'Save (autosave) the whole draft; stale revision is 409',
+        description: 'Requires invoice.create. Only DRAFT invoices can be edited.',
+        parameters: [pathId('id')],
+        requestBody: jsonBody('InvoiceDraftUpdate'),
+        responses: draft('Saved draft.'),
+      },
+    },
+    ...lifecyclePaths(errors, draft),
+    '/invoices/{id}/documents': {
+      get: {
+        tags: ['Documents'],
+        summary: 'PDF generations of an invoice and their state',
+        description: 'Requires invoice.read. PDF state never changes the invoice lifecycle.',
+        parameters: [pathId('id')],
+        responses: {
+          '200': dataResponse('Documents.', { type: 'array', items: ref('InvoiceDocument') }),
+          ...errors,
+        },
+      },
+    },
+    '/invoices/{id}/documents/regenerate': {
+      post: {
+        tags: ['Documents'],
+        summary: 'Render a failed PDF again as a new generation (same snapshot and number)',
+        description: 'Requires invoice.issue. Only after the latest generation FAILED. Audited.',
+        parameters: [pathId('id')],
+        responses: {
+          '202': dataResponse('Queued.', {
+            type: 'object',
+            required: ['generation'],
+            properties: { generation: { type: 'integer' } },
+          }),
+          ...errors,
+        },
+      },
+    },
+    '/documents/{id}/link': {
+      post: {
+        tags: ['Documents'],
+        summary: 'A download link for a ready PDF, signed for 5 minutes',
+        description: 'Requires invoice.read. Audited.',
+        parameters: [pathId('id')],
+        responses: { '200': dataResponse('Link.', ref('DownloadLink')), ...errors },
+      },
+    },
+    '/files/{token}': {
+      get: {
+        tags: ['Documents'],
+        summary: 'Download through a signed link',
+        description:
+          'No bearer token: the signed, expiring link is the authorization. Expired or invalid links are 404.',
+        security: [],
+        parameters: [{ name: 'token', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: {
+          '200': {
+            description: 'The PDF.',
+            content: { 'application/pdf': { schema: { type: 'string', format: 'binary' } } },
+          },
+          ...standardErrors('404'),
+        },
+      },
+    },
+    '/jobs': {
+      get: {
+        tags: ['Jobs'],
+        summary: 'Background jobs (latest 100), optionally by status',
+        description: 'Requires invoice.issue.',
+        parameters: [
+          {
+            name: 'status',
+            in: 'query',
+            required: false,
+            schema: {
+              type: 'string',
+              enum: ['QUEUED', 'RUNNING', 'SUCCEEDED', 'FAILED', 'REVIEW'],
+            },
+          },
+        ],
+        responses: {
+          '200': dataResponse('Jobs.', { type: 'array', items: ref('Job') }),
+          ...standardErrors('401', '403', '422', '503'),
+        },
+      },
+    },
+    '/jobs/{id}': {
+      get: {
+        tags: ['Jobs'],
+        summary: 'One job',
+        description: 'Requires invoice.issue.',
+        parameters: [pathId('id')],
+        responses: { '200': dataResponse('Job.', ref('Job')), ...errors },
+      },
+    },
+    '/jobs/{id}/retry': {
+      post: {
+        tags: ['Jobs'],
+        summary: 'Requeue a job held for review (after checking the outside world)',
+        description: 'Requires invoice.issue. Audited.',
+        parameters: [pathId('id')],
+        responses: { '200': dataResponse('Job.', ref('Job')), ...errors },
+      },
+    },
+    '/invoices/{id}/validate': {
+      post: {
+        tags: ['Invoices'],
+        summary: 'Submit validation: 422 with every problem and its path, or ready',
+        description: 'Requires invoice.submit. Changes nothing.',
+        parameters: [pathId('id')],
+        responses: { '200': dataResponse('Ready to submit.', ref('SubmitCheck')), ...errors },
+      },
+    },
+  };
+}
+
 /**
  * OpenAPI 3.1 document for API v1 (IMP-03 skeleton). Business paths are added by the
  * tasks that implement them; component schemas come from the Zod registry, so the
@@ -756,6 +1002,7 @@ export function buildOpenApiDocument(options: { version?: string } = {}): JsonOb
       ...identityPaths(),
       ...settingsPaths(),
       ...directoryPaths(),
+      ...invoicePaths(),
       // Probes live outside /api/v1 (infrastructure, not API resources): per-path server.
       '/health/live': {
         servers: [{ url: '/' }],

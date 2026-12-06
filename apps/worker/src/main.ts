@@ -1,17 +1,26 @@
 import {
   createDatabaseCheck,
+  createSchemaCheck,
+  missingRelations,
   createEnvironmentCheck,
   createRuntimePool,
   databaseNotConfigured,
 } from '@billing/database';
+import { hostname } from 'node:os';
 import { createLogger } from '@billing/shared';
+import { createFieldCipher, createLocalObjectStore } from '@billing/shared/server';
 import { loadWorkerConfig } from './config.js';
 import { createHealthServer } from './health.js';
+import { MockIrpAdapter } from './irp/adapter.js';
+import { irpRegisterHandler } from './irp/register-handler.js';
+import { unknownOutcome } from './jobs/errors.js';
+import { type JobHandler, createJobProcessor } from './jobs/processor.js';
+import { pdfHandler } from './pdf/pdf-handler.js';
+import { createPdfRenderer } from './pdf/renderer.js';
 import { createRunner } from './runner.js';
 
 const config = loadWorkerConfig();
 const logger = createLogger({ service: 'worker', level: config.logLevel });
-const runner = createRunner({ tickMs: config.tickMs, logger });
 const pool =
   config.databaseUrl === undefined
     ? undefined
@@ -27,7 +36,59 @@ const pool =
       });
 if (pool === undefined) {
   logger.warn('WORKER_DATABASE_URL not set; readiness reports the database as degraded');
+} else {
+  // Catch a database that is behind the code before anyone hits a confusing 500.
+  void missingRelations(pool).then(
+    (missing) => {
+      if (missing.length > 0)
+        logger.error('database schema is behind the code: stop the app and run `pnpm db:up`', {
+          missing: missing.join(','),
+        });
+    },
+    () => undefined,
+  );
 }
+
+// Durable jobs (IMP-18). The real IRP integration is not configured yet: outside
+// production a mock IRP is used; in production e-invoice jobs go to review.
+const irp = config.production ? null : new MockIrpAdapter();
+const renderer = createPdfRenderer(
+  config.pdfBrowserPath === undefined ? {} : { executablePath: config.pdfBrowserPath },
+);
+const handlers: Record<string, JobHandler> = {
+  'invoice.pdf': pdfHandler({
+    store:
+      config.objectStoreDir === undefined ? null : createLocalObjectStore(config.objectStoreDir),
+    renderer,
+    cipher:
+      config.dataEncryptionKey === undefined ? null : createFieldCipher(config.dataEncryptionKey),
+  }),
+  'irp.register':
+    irp === null
+      ? () => Promise.reject(unknownOutcome('IRP_NOT_CONFIGURED', 'No IRP provider is configured'))
+      : irpRegisterHandler(irp),
+};
+const processor =
+  pool === undefined
+    ? undefined
+    : createJobProcessor({
+        pool,
+        logger,
+        workerId: `${hostname()}:${String(process.pid)}`,
+        handlers,
+        reviewTypes: ['irp.register'],
+      });
+const runner = createRunner({
+  tickMs: config.tickMs,
+  logger,
+  ...(processor === undefined
+    ? {}
+    : {
+        onTick: async () => {
+          await processor.tick();
+        },
+      }),
+});
 const health = createHealthServer({
   version: config.version,
   readinessChecks: [
@@ -35,6 +96,12 @@ const health = createHealthServer({
     ...(pool === undefined
       ? [databaseNotConfigured]
       : [
+          // Database behind the code (migrations not applied) → not ready, with a hint.
+          createSchemaCheck(pool, (missing) => {
+            logger.error('database schema is behind the code: run `pnpm db:up`', {
+              missing: missing.join(','),
+            });
+          }),
           createDatabaseCheck(pool, {
             onFailure: (code) => {
               logger.warn('database readiness check failed', { code });
@@ -86,6 +153,7 @@ function shutdown(signal: NodeJS.Signals): void {
           });
         }),
     )
+    .then(() => renderer.close())
     .then(() => pool?.end())
     .then(() => {
       logger.info('worker stopped');

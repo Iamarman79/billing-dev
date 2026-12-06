@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ConfigError, loadApiConfig, parsePort } from '../src/config.js';
 
@@ -27,8 +28,11 @@ describe('API config', () => {
       corsOrigins: [],
       cursorSecret: cfg.cursorSecret,
       webAppUrl: 'http://127.0.0.1:5173',
+      // Private document storage defaults to the git-ignored .local folder (IMP-19).
+      objectStoreDir: path.resolve(process.cwd(), '../../.local/objects'),
     });
     expect(cfg.cursorSecret.length).toBeGreaterThanOrEqual(32);
+    expect(loadApiConfig(PROD).objectStoreDir).toBeUndefined(); // explicit in production
   });
 
   it('prefers platform PORT over API_PORT and binds all interfaces in production', () => {

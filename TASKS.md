@@ -8,7 +8,7 @@ A task is **Done** only when it is _accepted_: reviewed code, passing CI, QA evi
 and any required stakeholder approval. Agent claims alone never make a task Done.
 **Blocked** means the task is waiting on dependencies or approvals.
 
-_Last updated: 2026-12-02 (IMP-11 implementation; IMP-06 to IMP-10 committed as ca395c9)._
+_Last updated: 2026-12-03 (IMP-12 to IMP-20 implementation; IMP-11 committed as cd3b903)._
 
 ## Sprint 1: Foundation & delivery skeleton (E01, gate G0)
 
@@ -43,43 +43,43 @@ authorization. IMP-05 is blocked on provider accounts for real CI runs and stagi
 
 ## Sprint 3: Drafts, tax & FX (E03, gate G2)
 
-| Task   | Days | Title                                                                     | Depends on         | Status                                                                                                                                       |
-| ------ | ---: | ------------------------------------------------------------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| IMP-11 |    3 | M02a invoice header/lines/tax components, FX/export; M04a jobs primitives | 02, 08, 09         | **Implemented: verified locally, awaiting review** (migration/grants review mandatory; branch `feature/imp-11-billing-model`, not committed) |
-| IMP-12 |    3 | Decimal billing engine                                                    | 11                 | Planned                                                                                                                                      |
-| IMP-13 |    3 | Tax-context strategy: GST, non-GST, export/LUT, FX, effective dates       | 11, 12             | Planned                                                                                                                                      |
-| IMP-14 |    3 | Draft API: revision, incomplete save, authoritative calculate             | 03, 09, 11, 12, 13 | Planned                                                                                                                                      |
-| IMP-15 |    3 | S-07/08 invoice list/editor, preview, autosave, conflict recovery         | 04, 10, 14         | Planned                                                                                                                                      |
+| Task   | Days | Title                                                                     | Depends on         | Status                                                                                                                             |
+| ------ | ---: | ------------------------------------------------------------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| IMP-11 |    3 | M02a invoice header/lines/tax components, FX/export; M04a jobs primitives | 02, 08, 09         | **Implemented: verified locally, awaiting review** (committed `cd3b903`; migration/grants review mandatory)                        | [docs/progress/IMP-11](docs/progress/IMP-11/completion-report.md) |
+| IMP-12 |    3 | Decimal billing engine                                                    | 11                 | **Implemented: verified locally; fixtures await finance approval** (branch `feature/imp-12-14-calculation-drafts`, not committed)  | [docs/progress/IMP-12](docs/progress/IMP-12/completion-report.md) |
+| IMP-13 |    3 | Tax-context strategy: GST, non-GST, export/LUT, FX, effective dates       | 11, 12             | **Implemented: verified locally; rules await finance confirmation** (branch `feature/imp-12-14-calculation-drafts`, not committed) | [docs/progress/IMP-13](docs/progress/IMP-13/completion-report.md) |
+| IMP-14 |    3 | Draft API: revision, incomplete save, authoritative calculate             | 03, 09, 11, 12, 13 | **Implemented: verified locally, awaiting review** (branch `feature/imp-12-14-calculation-drafts`, not committed)                  | [docs/progress/IMP-14](docs/progress/IMP-14/completion-report.md) |
+| IMP-15 |    3 | S-07/08 invoice list/editor, preview, autosave, conflict recovery         | 04, 10, 14         | **Implemented: verified locally (automated); manual test pending** (branch `feature/imp-12-14-calculation-drafts`, not committed)  | [docs/progress/IMP-15](docs/progress/IMP-15/completion-report.md) |
 
 ## Sprint 4: Approval, numbering & documents (E04, gate G3)
 
-| Task   | Days | Title                                                            | Depends on     | Status  |
-| ------ | ---: | ---------------------------------------------------------------- | -------------- | ------- |
-| IMP-16 |    3 | M02b approval/events, sequence registry, snapshots, immutability | 11, 14         | Planned |
-| IMP-17 |    4 | TX-01 submit/return/approve/issue/cancel, maker-checker          | 12, 13, 16     | Planned |
-| IMP-18 |    3 | Worker leasing, retry, job review; IRP adapter interface (mock)  | 11, 16, 17     | Planned |
-| IMP-19 |    3 | Puppeteer A4 renderer, private storage, signed downloads         | 08, 11, 17, 18 | Planned |
-| IMP-20 |    2 | S-09/10 review/detail, issue confirmation, private preview       | 15, 17, 19     | Planned |
+| Task   | Days | Title                                                                      | Depends on     | Status                                                                                                                                                |
+| ------ | ---: | -------------------------------------------------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| IMP-16 |    3 | M02b approval/events, sequence registry, snapshots, immutability           | 11, 14         | **Implemented: verified locally, awaiting review** (migration/grants review mandatory; branch `feature/imp-12-14-calculation-drafts`, not committed)  | [docs/progress/IMP-16](docs/progress/IMP-16/completion-report.md) |
+| IMP-17 |    4 | TX-01 submit/return/approve/issue/cancel, maker-checker                    | 12, 13, 16     | **Implemented: verified locally; cancellation rule awaits D02** (branch `feature/imp-12-14-calculation-drafts`, not committed)                        | [docs/progress/IMP-17](docs/progress/IMP-17/completion-report.md) |
+| IMP-18 |    3 | Worker leasing, retry, job review; IRP adapter interface (mock)            | 11, 16, 17     | **Implemented: verified locally with the mock IRP; real IRP not built** (branch `feature/imp-12-14-calculation-drafts`, not committed)                | [docs/progress/IMP-18](docs/progress/IMP-18/completion-report.md) |
+| IMP-19 |    3 | A4 PDF renderer, template version, fonts, private storage, signed download | 08, 11, 17, 18 | **Implemented: verified locally; human PDF inspection and production storage pending** (branch `feature/imp-12-14-calculation-drafts`, not committed) | [docs/progress/IMP-19](docs/progress/IMP-19/completion-report.md) |
+| IMP-20 |    2 | S-09/10 review/detail, status dimensions, issue confirmation, download     | 15, 17, 19     | **Implemented: verified locally (automated); manual test pending** (branch `feature/imp-12-14-calculation-drafts`, not committed)                     | [docs/progress/IMP-20](docs/progress/IMP-20/completion-report.md) |
 
 ## Sprint 5: Payment ledger & MVP hardening (E05, gate G4)
 
-| Task   | Days | Title                                                         | Depends on         | Status  |
-| ------ | ---: | ------------------------------------------------------------- | ------------------ | ------- |
-| IMP-21 |    4 | M03a payments, allocations/reversals, TX-02                   | 16, 17             | Planned |
-| IMP-22 |    3 | S-11 payment recording/allocation/reversal UI                 | 04, 20, 21         | Planned |
-| IMP-23 |    3 | S-03/S-07 history and KPIs, audit read                        | 07, 15, 21         | Planned |
-| IMP-24 |    3 | P0 integration, race, security, a11y smoke, restore rehearsal | 18, 19, 20, 22, 23 | Planned |
-| IMP-25 |    1 | Staging walkthrough, training draft, P0 gate decision         | 24                 | Planned |
+| Task   | Days | Title                                                         | Depends on         | Status                                                                                           |
+| ------ | ---: | ------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------ |
+| IMP-21 |    4 | M03a payments, allocations/reversals, TX-02                   | 16, 17             | **Implemented: verified locally, awaiting review**                                               | [docs/progress/IMP-21](docs/progress/IMP-21/completion-report.md) |
+| IMP-22 |    3 | S-11 payment recording/allocation/reversal UI                 | 04, 20, 21         | **Implemented: verified locally (automated); manual test pending**                               | [docs/progress/IMP-22](docs/progress/IMP-22/completion-report.md) |
+| IMP-23 |    3 | S-03/S-07 history and KPIs, audit read                        | 07, 15, 21         | **Implemented: verified locally, awaiting review**                                               | [docs/progress/IMP-23](docs/progress/IMP-23/completion-report.md) |
+| IMP-24 |    3 | P0 integration, race, security, a11y smoke, restore rehearsal | 18, 19, 20, 22, 23 | **Partially implemented: verified locally; staging drill blocked (IMP-05)**                      | [docs/progress/IMP-24](docs/progress/IMP-24/completion-report.md) |
+| IMP-25 |    1 | Staging walkthrough, training draft, P0 gate decision         | 24                 | **Partially implemented: documents drafted; walkthrough and decision blocked (staging, people)** | [docs/progress/IMP-25](docs/progress/IMP-25/completion-report.md) |
 
 ## Sprint 6: Adjustments, reconciliation & quotations (E06, gate G5)
 
-| Task   | Days | Title                                                         | Depends on | Status  |
-| ------ | ---: | ------------------------------------------------------------- | ---------- | ------- |
-| IMP-26 |    4 | M03b credits, receipts, settlements; TX-03                    | 16, 21     | Planned |
-| IMP-27 |    4 | Credit note screens, receipts, reconciliation, bank fees/FX   | 19, 22, 26 | Planned |
-| IMP-28 |    3 | M04b quotes, acceptance evidence, TX-04 conversion            | 11, 14, 17 | Planned |
-| IMP-29 |    2 | S-06 quote list/editor/detail                                 | 15, 28     | Planned |
-| IMP-30 |    2 | Ledger/credit/receipt regression; finance adjustment sign-off | 26, 27, 29 | Planned |
+| Task   | Days | Title                                                         | Depends on | Status                                                                            |
+| ------ | ---: | ------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------- |
+| IMP-26 |    4 | M03b credits, receipts, settlements; TX-03                    | 16, 21     | **Implemented: verified locally, awaiting review (migration/grants review; D02)** | [docs/progress/IMP-26](docs/progress/IMP-26/completion-report.md) |
+| IMP-27 |    4 | Credit note screens, receipts, reconciliation, bank fees/FX   | 19, 22, 26 | **Implemented: verified locally (automated); PDFs and manual test pending**       | [docs/progress/IMP-27](docs/progress/IMP-27/completion-report.md) |
+| IMP-28 |    3 | M04b quotes, acceptance evidence, TX-04 conversion            | 11, 14, 17 | **Implemented: verified locally, awaiting review (migration/grants review)**      | [docs/progress/IMP-28](docs/progress/IMP-28/completion-report.md) |
+| IMP-29 |    2 | S-06 quote list/editor/detail                                 | 15, 28     | **Implemented: verified locally (automated); manual test pending**                | [docs/progress/IMP-29](docs/progress/IMP-29/completion-report.md) |
+| IMP-30 |    2 | Ledger/credit/receipt regression; finance adjustment sign-off | 26, 27, 29 | **Partially implemented: regression passed; finance sign-off pending**            | [docs/progress/IMP-30](docs/progress/IMP-30/completion-report.md) |
 
 ## Sprint 7: Automation, delivery & reporting (E07, gate G6)
 

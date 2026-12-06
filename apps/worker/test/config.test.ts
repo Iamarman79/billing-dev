@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ConfigError, loadWorkerConfig } from '../src/config.js';
 
@@ -11,7 +12,19 @@ describe('worker config', () => {
       logLevel: 'info',
       production: false,
       appEnv: 'local',
+      // Private document storage defaults to the git-ignored .local folder in development.
+      objectStoreDir: path.resolve(process.cwd(), '../../.local/objects'),
     });
+  });
+
+  it('has no default document storage in production (IMP-19)', () => {
+    const c = loadWorkerConfig({
+      NODE_ENV: 'production',
+      APP_ENV: 'staging',
+      WORKER_DATABASE_URL:
+        'postgresql://billing_worker:x@db.example.test:5432/billing?sslmode=require',
+    });
+    expect(c.objectStoreDir).toBeUndefined();
   });
 
   it('validates WORKER_DATABASE_URL (IMP-02)', () => {

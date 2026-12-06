@@ -149,6 +149,19 @@ external effects and release. **No agent can approve a deployment.**
   clients and services (`selectableClient`).
 - Edits carry `expectedRevision`; answer stale edits with `REVISION_CONFLICT`.
 
+### Invoices, numbering and documents (IMP-12 to IMP-20)
+
+- Money: decimal strings and `@billing/billing-engine` only. Never `Number()` or floats
+  for amounts or rates.
+- Issuing follows TX-01 in `invoices/lifecycle.ts`: lock client → invoice → sequence;
+  number, snapshot, events, audit and outbox job in one transaction, behind an
+  Idempotency-Key.
+- Issued data is read from `invoice_snapshots`, never recalculated from live masters.
+- Background work runs in the worker: idempotent handlers; external calls never inside
+  a database transaction; unknown outcomes go to REVIEW.
+- PDFs come only from snapshots via `@billing/invoice-templates`: escape all text, no
+  remote assets, and bump `TEMPLATE_VERSION` on any template change.
+
 ## 7. Reporting (every task)
 
 Write the documents below in `docs/progress/<TASK-ID>/`. Update `TASKS.md`,

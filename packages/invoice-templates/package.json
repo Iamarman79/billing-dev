@@ -1,0 +1,26 @@
+{
+  "name": "@billing/invoice-templates",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Versioned A4 invoice templates rendered from frozen snapshots; bundled fonts, no remote assets (IMP-19; TRD-002 TR-02; SR-07.1).",
+  "type": "module",
+  "exports": {
+    ".": {
+      "@billing/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@fontsource/noto-sans": "5.3.0"
+  }
+}

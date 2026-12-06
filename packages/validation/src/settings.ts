@@ -308,3 +308,46 @@ export const Readiness = z
     id: 'Readiness',
     description: 'Missing legal configuration blocks issuing (IMP-08).',
   });
+
+/** Invoice branding (customizable template), versioned; PNG/JPEG logo ≤ 256 KB. */
+export const LOGO_MAX_BYTES = 256 * 1024;
+export const BrandingInput = z
+  .strictObject({
+    accentColor: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .regex(/^#[0-9a-f]{6}$/, 'Use a colour like #1d4ed8'),
+    /** data:image/png;base64,… or data:image/jpeg;base64,…; null removes the logo. */
+    logoDataUrl: z
+      .string()
+      .max(360_000, 'The logo must be 256 KB or smaller')
+      .regex(/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/, 'Upload a PNG or JPEG image')
+      .nullable(),
+    footerText: z.string().trim().max(500).optional(),
+    showSacHsn: z.boolean(),
+    showTaxSummary: z.boolean(),
+    showBank: z.boolean(),
+  })
+  .register(contracts, { id: 'BrandingInput' });
+export const Branding = z
+  .strictObject({
+    version: z.int().nullable(),
+    accentColor: z.string(),
+    logoDataUrl: z.string().nullable(),
+    footerText: z.string().nullable(),
+    showSacHsn: z.boolean(),
+    showTaxSummary: z.boolean(),
+    showBank: z.boolean(),
+    updatedAt: z.iso.datetime().nullable(),
+  })
+  .register(contracts, {
+    id: 'Branding',
+    description: 'Current branding; version null = defaults.',
+  });
+export const TemplatePreview = z
+  .strictObject({ html: z.string(), templateVersion: z.int() })
+  .register(contracts, {
+    id: 'TemplatePreview',
+    description: 'Self-contained HTML of a sample invoice.',
+  });

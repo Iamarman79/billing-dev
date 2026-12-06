@@ -408,10 +408,11 @@ export function createIdentityRepository(pool: pg.Pool) {
      */
     async acceptInvitation(
       identity: VerifiedIdentity,
-      displayName: string,
+      displayName: string | undefined,
       requestId: string,
     ): Promise<void> {
-      if (identity.email === null) throw new ApiError('INVITATION_UNAVAILABLE');
+      const email = identity.email;
+      if (email === null) throw new ApiError('INVITATION_UNAVAILABLE');
       await tx(async (c) => {
         await expireStaleInvitations(c);
         const found = await c.query<InvitationRow & { role_id: string }>(
@@ -430,7 +431,11 @@ export function createIdentityRepository(pool: pg.Pool) {
           throw new ApiError('INVITATION_UNAVAILABLE');
         const user = await c.query<{ id: string }>(
           `INSERT INTO billing.users (auth_subject, email, display_name) VALUES ($1, $2, $3) RETURNING id`,
-          [identity.subject, identity.email, displayName],
+          [
+            identity.subject,
+            identity.email,
+            displayName ?? invitation.display_name ?? email.split('@')[0] ?? email,
+          ],
         );
         const userId = user.rows[0]?.id as string;
         await c.query(`INSERT INTO billing.user_roles (user_id, role_id) VALUES ($1, $2)`, [

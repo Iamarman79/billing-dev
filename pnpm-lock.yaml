@@ -215,12 +215,21 @@ importers:
 
   apps/api:
     dependencies:
+      '@billing/billing-engine':
+        specifier: workspace:*
+        version: link:../../packages/billing-engine
       '@billing/database':
         specifier: workspace:*
         version: link:../../database
+      '@billing/invoice-templates':
+        specifier: workspace:*
+        version: link:../../packages/invoice-templates
       '@billing/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@billing/tax-engine':
+        specifier: workspace:*
+        version: link:../../packages/tax-engine
       '@billing/validation':
         specifier: workspace:*
         version: link:../../packages/validation
@@ -340,10 +349,19 @@ importers:
       '@billing/database':
         specifier: workspace:*
         version: link:../../database
+      '@billing/invoice-templates':
+        specifier: workspace:*
+        version: link:../../packages/invoice-templates
       '@billing/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      playwright-core:
+        specifier: 1.65.1
+        version: 1.65.1
     devDependencies:
+      '@types/pg':
+        specifier: 8.23.1
+        version: 8.23.1
       tsx:
         specifier: 4.23.15
         version: 4.23.15
@@ -367,7 +385,24 @@ importers:
         specifier: 4.23.15
         version: 4.23.15
 
+  packages/billing-engine: {}
+
+  packages/invoice-templates:
+    dependencies:
+      '@fontsource/noto-sans':
+        specifier: 5.3.0
+        version: 5.3.0
+
   packages/shared: {}
+
+  packages/tax-engine:
+    dependencies:
+      '@billing/billing-engine':
+        specifier: workspace:*
+        version: link:../billing-engine
+      '@billing/validation':
+        specifier: workspace:*
+        version: link:../validation
 
   packages/validation:
     dependencies:
@@ -681,6 +716,9 @@ packages:
     peerDependenciesMeta:
       '@noble/hashes':
         optional: true
+
+  '@fontsource/noto-sans@5.3.0':
+    resolution: {integrity: sha512-fBCog2PY7DiVVTEEqtI/Qdinx/knobHYfoGpjFXdfBX5RoJaBp1Prw2G75p0OIsdlMZg3cLo0c+YbIUYOxnQJw==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -3301,6 +3339,8 @@ snapshots:
   '@exodus/bytes@1.16.0(@noble/hashes@1.8.0)':
     optionalDependencies:
       '@noble/hashes': 1.8.0
+
+  '@fontsource/noto-sans@5.3.0': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

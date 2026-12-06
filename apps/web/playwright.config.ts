@@ -25,7 +25,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'pnpm exec vite',
+    // --bypass-lock: Vite 8 otherwise refuses to start beside a running `pnpm dev` (port differs).
+    command: 'pnpm exec vite --bypass-lock',
     env: { WEB_DEV_PORT: String(PORT) },
     url: `http://127.0.0.1:${String(PORT)}/login`,
     reuseExistingServer: false,

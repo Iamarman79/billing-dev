@@ -2,7 +2,7 @@ import { ErrorEnvelope, type ErrorCode, type FieldErrorDto } from '@billing/vali
 import type { z } from 'zod';
 import { apiBaseUrl } from '../api-health.js';
 
-const API_BASE = apiBaseUrl(import.meta.env.VITE_API_BASE_URL);
+export const API_BASE = apiBaseUrl(import.meta.env.VITE_API_BASE_URL);
 
 /** A failed API call with the server's safe error envelope (SRS §15). */
 export class ApiRequestError extends Error {
@@ -26,6 +26,8 @@ export interface ApiRequestOptions<S extends z.ZodType> {
   /** Response contract; the parsed `data` is returned. */
   readonly schema: S;
   readonly signal?: AbortSignal;
+  /** Extra request headers, e.g. Idempotency-Key (IMP-14/17). */
+  readonly headers?: Readonly<Record<string, string>>;
 }
 
 /**
@@ -45,6 +47,7 @@ export async function apiRequest<S extends z.ZodType>(
         Accept: 'application/json',
         ...(options.body === undefined ? {} : { 'Content-Type': 'application/json' }),
         ...(options.token === null ? {} : { Authorization: `Bearer ${options.token}` }),
+        ...options.headers,
       },
       ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
       ...(options.signal === undefined ? {} : { signal: options.signal }),

@@ -1,11 +1,12 @@
 import { type SubmitEvent, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { ROLES, ROLE_LABELS, type Role } from '../app/screens.js';
-import { FIXTURE_SESSIONS_ENABLED, useSession } from '../app/session.js';
+import { FIXTURE_SESSIONS_ENABLED, MeEnvelope, useSession } from '../app/session.js';
 import { Button } from '../components/ui/button.js';
 import { Card } from '../components/ui/card.js';
 import { FormField } from '../components/ui/form-field.js';
 import { InlineAlert } from '../components/ui/inline-alert.js';
+import { ApiRequestError, apiRequest } from '../lib/api.js';
 import { describeError } from '../lib/errors.js';
 import { AUTH_CONFIGURED, auth } from '../lib/supabase.js';
 import { PublicLayout } from './public-layout.js';
@@ -15,6 +16,27 @@ export function safeNext(raw: string | null): string {
   if (raw === null || !raw.startsWith('/') || raw.startsWith('//') || raw.includes('\\'))
     return '/dashboard';
   return raw;
+}
+
+/** Tries to accept the signed-in identity's pending invitation; false if there is none. */
+export async function acceptPendingInvitation(): Promise<boolean> {
+  if (auth === null) return false;
+  const { data } = await auth.getSession();
+  const token = data.session?.access_token;
+  if (token === undefined) return false;
+  try {
+    await apiRequest('/invitations/accept', {
+      method: 'POST',
+      body: {},
+      token,
+      schema: MeEnvelope,
+    });
+    return true;
+  } catch (error) {
+    if (error instanceof ApiRequestError && (error.status === 409 || error.status === 401))
+      return false;
+    throw error;
+  }
 }
 
 /** S-01 Sign in (IMP-07; SR-01.1): invite-only; MFA continues on /mfa. */
@@ -40,7 +62,14 @@ export function LoginPage() {
         password,
       });
       if (signInError !== null) throw signInError;
-      const status = await refresh();
+      let status = await refresh();
+      if (status === 'signedOut') {
+        // Correct password but no internal user yet: accept a pending invitation for this
+        // verified email (e.g. the account existed before the invitation, so no invite
+        // email was sent). Same check as the email link: email match, pending, unexpired.
+        const accepted = await acceptPendingInvitation();
+        if (accepted) status = await refresh();
+      }
       if (status === 'signedOut') {
         await auth.signOut({ scope: 'local' });
         // Same message for unknown, uninvited and deactivated accounts.

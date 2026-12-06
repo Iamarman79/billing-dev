@@ -10,6 +10,7 @@ const SECTIONS = [
   { to: '/settings/company', label: 'Company' },
   { to: '/settings/tax', label: 'Tax and currencies' },
   { to: '/settings/numbering', label: 'Numbering' },
+  { to: '/settings/template', label: 'Invoice template' },
 ];
 
 /** Section navigation shared by the S-17 settings screens. */

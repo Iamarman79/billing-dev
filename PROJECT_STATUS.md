@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-02. Source of truth for tasks: [TASKS.md](TASKS.md)._
+_Last updated: 2026-12-03. Source of truth for tasks: [TASKS.md](TASKS.md)._
 
 ## Summary
 
@@ -33,10 +33,43 @@ _Last updated: 2026-12-02. Source of truth for tasks: [TASKS.md](TASKS.md)._
 
 ## Sprint 3 progress
 
-| Task             | Status                                         | Notes                                                                                                                                                                                                                                                                                                                                    |
-| ---------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| IMP-11           | Implemented: verified locally, awaiting review | M02a billing tables (versioned tax profiles, export authorizations, immutable FX rates, invoices, lines, tax components, documents) plus job queue and idempotency primitives; 89 DB + 48 API integration tests. Not committed; migration not yet applied to the local dev database. [Report](docs/progress/IMP-11/completion-report.md) |
-| IMP-12 to IMP-15 | Planned                                        |                                                                                                                                                                                                                                                                                                                                          |
+| Task   | Status                                                          | Notes                                                                                                                                                                                                           |
+| ------ | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| IMP-11 | Implemented: verified locally, awaiting review                  | M02a billing tables plus job queue and idempotency primitives. Committed `cd3b903`; migration not yet applied to the local dev database. [Report](docs/progress/IMP-11/completion-report.md)                    |
+| IMP-12 | Implemented: verified locally; fixtures await finance approval  | Exact BigInt decimal engine: discounts, allocation, minor units (JPY), half-up per component, overflow; 16 tests incl. 500 random invoices. [Report](docs/progress/IMP-12/completion-report.md)                 |
+| IMP-13 | Implemented: verified locally; rules await finance confirmation | GST split, non-GST, export/LUT, FX and effective-date guards with field paths; 16 tests. [Report](docs/progress/IMP-13/completion-report.md)                                                                    |
+| IMP-14 | Implemented: verified locally, awaiting review                  | Draft API: create (idempotent), autosave with revisions, preview, submit validation, defaults; 10 API + 3 contract tests. `ci:local` passes. Not committed. [Report](docs/progress/IMP-14/completion-report.md) |
+| IMP-15 | Implemented: verified locally; manual test pending              | Invoice list and editor: autosave with revisions, conflict recovery, server totals, 200-line cap, client/service pickers. [Report](docs/progress/IMP-15/completion-report.md)                                   |
+
+## Sprint 4 progress
+
+| Task   | Status                                                      | Notes                                                                                                                                                               |
+| ------ | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| IMP-16 | Implemented: verified locally, awaiting review              | Approvals, events, number registry, frozen snapshots, IRP records; content frozen outside DRAFT. [Report](docs/progress/IMP-16/completion-report.md)                |
+| IMP-17 | Implemented: verified locally; cancellation rule awaits D02 | Submit/return/approve (maker-checker)/reopen/issue/cancel; concurrent issue → one number. [Report](docs/progress/IMP-17/completion-report.md)                       |
+| IMP-18 | Implemented: verified locally (mock IRP)                    | Worker leases, heartbeat, retries, review; IRP lookup-first reconciliation; job review API. Real IRP not built. [Report](docs/progress/IMP-18/completion-report.md) |
+| IMP-19 | Implemented: verified locally; PDF inspection pending       | A4 PDFs from snapshots in isolated Chromium; private write-once storage; signed 5-minute downloads. [Report](docs/progress/IMP-19/completion-report.md)             |
+| IMP-20 | Implemented: verified locally; manual test pending          | Review and detail screens; separate lifecycle/IRP/PDF states; issue confirmation; download. [Report](docs/progress/IMP-20/completion-report.md)                     |
+
+## Sprint 5 progress
+
+| Task   | Status                                                         | Notes                                                                                                                                                                          |
+| ------ | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| IMP-21 | Implemented: verified locally, awaiting review                 | Immutable payments, append-only allocations, full reversals; commit-time ledger checks. [Report](docs/progress/IMP-21/completion-report.md)                                    |
+| IMP-22 | Implemented: verified locally; manual test pending             | Record, apply and reverse payments. [Report](docs/progress/IMP-22/completion-report.md)                                                                                        |
+| IMP-23 | Implemented: verified locally, awaiting review                 | Dashboard per currency, reconciled with the ledger. [Report](docs/progress/IMP-23/completion-report.md)                                                                        |
+| IMP-24 | Partially implemented: verified locally; staging drill blocked | P0 journey, security sweep of every route, payments a11y smoke, local backup/restore rehearsal. Staging parts need IMP-05. [Report](docs/progress/IMP-24/completion-report.md) |
+| IMP-25 | Partially implemented: documents drafted; decision blocked     | G4 evidence pack (recommendation: hold) and training draft. Walkthrough needs staging and people. [Report](docs/progress/IMP-25/completion-report.md)                          |
+
+## Sprint 6 progress
+
+| Task   | Status                                                  | Notes                                                                                                                                                                                                                  |
+| ------ | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| IMP-26 | Implemented: verified locally, awaiting review          | Credit notes with per-line and per-tax caps, maker-checker, TX-03 issue and apply, receipts/settlements schema; cancel now refused when payments or credits exist. [Report](docs/progress/IMP-26/completion-report.md) |
+| IMP-27 | Implemented: verified locally (automated); PDFs pending | Credit note screens (scope v1), receipts and bank settlements API and payment-screen panels. [Report](docs/progress/IMP-27/completion-report.md)                                                                       |
+| IMP-28 | Implemented: verified locally, awaiting review          | Quotations: frozen shared versions, exact-revision acceptance, one-time conversion to a draft invoice. [Report](docs/progress/IMP-28/completion-report.md)                                                             |
+| IMP-29 | Implemented: verified locally; manual test pending      | Quotation screens (scope v1). [Report](docs/progress/IMP-29/completion-report.md)                                                                                                                                      |
+| IMP-30 | Partially implemented: finance sign-off pending         | AT-12–15/17 regression passed locally; credit/refund policies and PDFs need finance. [Report](docs/progress/IMP-30/completion-report.md)                                                                               |
 
 ## What exists today
 
@@ -63,20 +96,30 @@ _Last updated: 2026-12-02. Source of truth for tasks: [TASKS.md](TASKS.md)._
 
 ## Pending approvals
 
-| #   | Item                                                                                              | Owner                      |
-| --- | ------------------------------------------------------------------------------------------------- | -------------------------- |
-| 1   | IMP-01 code review and merge                                                                      | Engineering lead           |
-| 2   | ADR-0001 (runtime and toolchain pinning, release-age policy)                                      | Engineering lead           |
-| 3   | `AGENTS.md` draft (derived from IMP-007 §17)                                                      | Engineering lead           |
-| 4   | Independent clean-clone validation (IMP-007 §06)                                                  | QA                         |
-| 5   | Docs folder convention (`docs/decisions` vs `docs/adr`; `docs/progress/<task>`)                   | Engineering lead           |
-| 6   | IMP-02 code review, including the **mandatory** review of M01a grants/roles; ADR-0002             | Engineering lead           |
-| 7   | Database provisioning runbook (draft) before any Supabase project is provisioned                  | Engineering lead + Ops     |
-| 8   | QA validation of the isolated fixture lifecycle (IMP-007 §06)                                     | QA                         |
-| 9   | IMP-08 **templates** scope: build now, or move to document generation (IMP-18/19)                 | Product + Engineering      |
-| 10  | IMP-08 migration/grants review (mandatory); encryption-key handling per environment               | Engineering lead           |
-| 11  | Numbering format and yearly restart (D02); readiness rules                                        | Finance                    |
-| 12  | IMP-11 migration/grants review (mandatory), incl. DELETE on draft lines; tax treatment list (D01) | Engineering lead + Finance |
+| #   | Item                                                                                                                       | Owner                      |
+| --- | -------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| 1   | IMP-01 code review and merge                                                                                               | Engineering lead           |
+| 2   | ADR-0001 (runtime and toolchain pinning, release-age policy)                                                               | Engineering lead           |
+| 3   | `AGENTS.md` draft (derived from IMP-007 §17)                                                                               | Engineering lead           |
+| 4   | Independent clean-clone validation (IMP-007 §06)                                                                           | QA                         |
+| 5   | Docs folder convention (`docs/decisions` vs `docs/adr`; `docs/progress/<task>`)                                            | Engineering lead           |
+| 6   | IMP-02 code review, including the **mandatory** review of M01a grants/roles; ADR-0002                                      | Engineering lead           |
+| 7   | Database provisioning runbook (draft) before any Supabase project is provisioned                                           | Engineering lead + Ops     |
+| 8   | QA validation of the isolated fixture lifecycle (IMP-007 §06)                                                              | QA                         |
+| 9   | IMP-08 **templates** scope: build now, or move to document generation (IMP-18/19)                                          | Product + Engineering      |
+| 10  | IMP-08 migration/grants review (mandatory); encryption-key handling per environment                                        | Engineering lead           |
+| 11  | Numbering format and yearly restart (D02); readiness rules                                                                 | Finance                    |
+| 12  | IMP-11 migration/grants review (mandatory), incl. DELETE on draft lines; tax treatment list (D01)                          | Engineering lead + Finance |
+| 13  | Finance approval of the calculation fixtures and rounding policy (IMP-12) and of the tax-context rules (IMP-13) — D01      | Finance                    |
+| 14  | Settings screens for tax rules, LUTs and exchange rates (not in any task yet; needed before real invoices)                 | Product + Engineering      |
+| 15  | IMP-16/19 migrations and grants review (mandatory); Playwright-for-Puppeteer substitution (IMP-19)                         | Engineering lead           |
+| 16  | D02: cancellation window and back-dating; e-invoicing applicability per registration; real IRP provider                    | Finance + Product          |
+| 17  | Inspect a sample issued PDF (layout, legal fields, totals); approve template branding                                      | Finance + Product          |
+| 18  | IMP-21 migration/grants review (mandatory); partial reversals and cross-currency settlement (D02)                          | Engineering lead + Finance |
+| 19  | Should VIEWER see payments (`payment.read`)? Needs a role-grant migration if yes                                           | Product                    |
+| 20  | Manual screen-reader pass of the P0 screens (UXD §14)                                                                      | QA                         |
+| 21  | IMP-26 M03b migration/grants review (mandatory); credit policy D02 (refunds, cross-invoice use, cancellation, IRP credits) | Engineering lead + Finance |
+| 22  | IMP-28 M04b migration/grants review (mandatory); IMP-30 finance adjustment sign-off                                        | Engineering lead + Finance |
 
 ## Decisions (IMP-007 §18)
 

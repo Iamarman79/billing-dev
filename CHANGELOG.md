@@ -6,6 +6,110 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added: IMP-28/29 quotations (awaiting review)
+
+- Quotations with revisions frozen on share, numbered from the quotation sequence,
+  exact-revision acceptance with evidence, decline, and one-time conversion to a linked
+  draft invoice (a retry returns the same draft; expired quotes are refused).
+- Quotation screens (release scope v1).
+- IMP-30: regression evidence for AT-12–15/17 and the finance sign-off list.
+
+### Added: IMP-27 credit note screens, receipts and bank settlements (awaiting review)
+
+- Credit note list, creation from an issued invoice, approval and issue (release scope v1).
+- One numbered receipt per payment, kept and marked reversed after a reversal.
+- Bank settlement versions: fees separate from principal, mismatches recorded as
+  discrepancies with a reason, invalidated on reversal.
+
+### Added: IMP-26 credit notes (TX-03) and receipts/settlements schema (awaiting review)
+
+- Credit notes against issued invoices: by quantity or value, tax pro rata, capped per
+  line and per tax component (also at commit), maker-checker, own number sequence,
+  frozen snapshot, applied to the original invoice up to its balance (remainder
+  unapplied).
+- Receipts and settlements tables with database guards (insert-only).
+- Invoice balances and the dashboard account for credits.
+
+### Fixed
+
+- An invoice with payments applied could be cancelled; it is now refused.
+- `pnpm db:backup:check` no longer fails when the original database is merely behind the code.
+
+### Added: IMP-25 G4 evidence pack and training draft (documents only)
+
+- Gate evidence pack with acceptance-test register, triage and pilot measures; the
+  decision itself awaits product and finance.
+- Role-based training draft with a walkthrough checklist.
+
+### Added: IMP-24 P0 smoke and restore rehearsal (partially implemented, awaiting review)
+
+- `pnpm db:backup:check`: backs up the local database, restores it into a throwaway
+  copy, checks migrations, row counts and ledger/lifecycle invariants, then drops the copy.
+- Security sweep over every mounted API route (anonymous, forged/expired tokens, viewer
+  writes, no 500s, safe error bodies).
+- End-to-end P0 journey test (draft → issue → payments → reversal → dashboard → audit).
+- Browser and accessibility smoke for payments.
+- `registerApiRoutes`: one place where API modules are mounted, shared by the server and
+  the tests.
+
+### Added: IMP-21 to IMP-23 payments ledger, payments screens, dashboard
+
+- Immutable payments with append-only allocations and full reversals; commit-time
+  checks against over-allocation and negative balances; idempotent recording; client-first
+  locks.
+- Invoices show paid, balance, collection state and overdue.
+- Payments screens (record, apply, reverse with reason) and a live dashboard per
+  currency.
+
+### Added: dark mode, customizable invoice template, schema-drift detection
+
+- **Dark mode:** light/dark/system switch (header from 640px, navigation menu on
+  phones); same semantic tokens with an AA-contrast dark palette; remembered per device;
+  axe-clean in both themes.
+- **Invoice template in Settings (S-17):** accent colour, logo (PNG/JPEG ≤ 256 KB,
+  verified by content; SVG refused), footer text, optional SAC/HSN, tax summary and bank
+  sections; live preview in a sandboxed frame. Each save is an immutable branding
+  version; issued invoices keep the version they were issued with (template v2).
+- **Schema drift:** `pnpm db:up` verifies nothing is pending after migrating; the API and
+  worker warn at startup and report readiness down when tables are missing.
+
+### Added: IMP-15 to IMP-20 invoice editor, lifecycle, worker, PDFs and review screens (implemented, awaiting review)
+
+- **IMP-16 migration (M02b):** approvals, append-only events, the official number
+  registry (unique, never changed or deleted, void kept), frozen invoice snapshots, IRP
+  registration records; invoice transitions enforced and content frozen outside DRAFT.
+- **IMP-17 lifecycle (TX-01):** submit, return, approve (maker-checker, exact
+  revision), reopen, issue (number + snapshot + PDF/IRP job atomically and
+  idempotently), cancel (24-hour placeholder rule, pending D02).
+- **IMP-18 worker:** job processor with leases, heartbeat, fencing, retries and review;
+  mock IRP adapter with lookup-first reconciliation; `/jobs` review API.
+- **IMP-19 PDFs:** `packages/invoice-templates` (escaped A4 template, bundled Noto Sans
+  with ₹, versioned), Chromium renderer with every request blocked, write-once private
+  storage with checksums, template versions, signed 5-minute downloads, regenerate
+  after failure.
+- **IMP-15/20 screens:** invoice list, editor (autosave, conflict recovery, server
+  totals), review (approve/return), details (lifecycle/IRP/PDF states, issue, reopen,
+  download, cancel).
+- **Fixed:** wide drop-downs no longer overflow small screens; browser tests can run
+  beside `pnpm dev`.
+
+### Added: IMP-12 to IMP-14 calculation engine, tax context and draft API (implemented, awaiting review)
+
+- `packages/billing-engine`: exact BigInt decimal calculation (no floats): discounts,
+  proportional document-discount allocation, currency minor units (JPY 0), half-up
+  per tax component, overflow checks, versioned output, FX conversion.
+- `packages/tax-engine`: GST intra/inter-state split, non-GST classification,
+  export/LUT eligibility, reporting and statutory FX checks, effective-date guards and
+  reverse charge, each problem with its field path.
+- Draft API: `GET/POST /invoices`, `GET/PUT /invoices/{id}`, `POST /invoices/preview`,
+  `POST /invoices/{id}/validate`; idempotent creation, revision-checked autosave,
+  client and service defaults, server-side totals and tax rows.
+
+### Fixed
+
+- Development test users now see a plain explanation instead of "Authentication is
+  required." when a screen needs real data (`e0c3a97`).
+
 ### Added: IMP-11 billing data model and job/idempotency primitives (implemented, awaiting review)
 
 - **M02a migration:** versioned tax profiles and components (approved rows immutable,

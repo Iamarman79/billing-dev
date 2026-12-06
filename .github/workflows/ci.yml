@@ -78,7 +78,10 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Migrations, privileges, reseed safety, environment separation
+      # The worker renders real PDFs in its integration tests (IMP-19).
+      - name: Install Chromium for PDF rendering
+        run: pnpm --filter @billing/web exec playwright install --with-deps chromium
+      - name: Migrations, privileges, reseed safety, environment separation, jobs and PDFs
         run: pnpm test:integration
 
   e2e:

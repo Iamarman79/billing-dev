@@ -322,24 +322,15 @@ describe('M02a billing core', () => {
       ).toBe('23514');
     });
 
-    it('issued invoices can only be cancelled; cancelled ones are final', async () => {
+    it('cannot jump from DRAFT to ISSUED (approval, number and snapshot come first; IMP-16)', async () => {
       const id = await draftInvoice();
-      await api.query(
-        `UPDATE billing.invoices SET client_id = $2, registration_id = $3, company_version_id = $4, currency = 'INR',
-                issue_date = '2026-12-02', state = 'ISSUED', issued_at = now() WHERE id = $1`,
-        [id, clientId, registrationId, companyVersionId],
-      );
-      expect(
-        await sqlState(api, `UPDATE billing.invoices SET state = 'DRAFT' WHERE id = '${id}'`),
-      ).toBe(DENIED);
       expect(
         await sqlState(
           api,
-          `UPDATE billing.invoices SET state = 'CANCELLED', cancelled_at = now() WHERE id = '${id}'`,
+          `UPDATE billing.invoices SET client_id = '${clientId}', registration_id = '${registrationId}',
+                  company_version_id = '${companyVersionId}', currency = 'INR', issue_date = '2026-12-02',
+                  state = 'ISSUED', issued_at = now() WHERE id = '${id}'`,
         ),
-      ).toBe('OK');
-      expect(
-        await sqlState(api, `UPDATE billing.invoices SET notes = 'x' WHERE id = '${id}'`),
       ).toBe(DENIED);
     });
   });
@@ -539,10 +530,26 @@ describe('M02a billing core', () => {
       ).toBe('23514');
       const worker = await db.connect('worker');
       try {
+        // A ready PDF records its template version (IMP-19).
+        const tpl = await worker.query<{ id: string }>(
+          `INSERT INTO billing.template_versions (template_key, version, asset_manifest, content_hash, renderer_version)
+           VALUES ('test-a4', 1, '[]', $1, 'test') RETURNING id`,
+          ['c'.repeat(64)],
+        );
+        expect(
+          await sqlState(
+            worker,
+            `UPDATE billing.documents SET status = 'READY', object_key = 'x/1.pdf', sha256 = '${'a'.repeat(64)}',
+                    mime = 'application/pdf', size_bytes = 1, ready_at = now() WHERE id = '${doc.id}'`,
+          ),
+        ).toBe('23514'); // no template recorded
         await worker.query(
           `UPDATE billing.documents SET status = 'READY', object_key = $2, sha256 = $3, mime = 'application/pdf',
-                  size_bytes = 1234, ready_at = now() WHERE id = $1`,
-          [doc.id, `invoices/${inv}/1.pdf`, 'a'.repeat(64)],
+                  size_bytes = 1234, ready_at = now(), template_version_id = $4 WHERE id = $1`,
+          [doc.id, `invoices/${inv}/1.pdf`, 'a'.repeat(64), tpl.rows[0]?.id],
+        );
+        expect(await sqlState(worker, `UPDATE billing.template_versions SET version = 2`)).toBe(
+          DENIED,
         );
         expect(
           await sqlState(
@@ -555,7 +562,7 @@ describe('M02a billing core', () => {
             worker,
             `INSERT INTO billing.documents (kind, invoice_id) VALUES ('INVOICE_PDF', '${inv}')`,
           ),
-        ).toBe(DENIED); // the worker can't create documents
+        ).toBe('23505'); // the worker may queue PDFs (IMP-18), but never a second copy of a generation
       } finally {
         await worker.end();
       }

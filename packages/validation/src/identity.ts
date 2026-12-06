@@ -40,8 +40,11 @@ export const Me = z
   .register(contracts, { id: 'Me', description: 'The signed-in user, role and session state.' });
 
 export const AcceptInvitationInput = z
-  .strictObject({ displayName })
-  .register(contracts, { id: 'AcceptInvitationInput' });
+  .strictObject({ displayName: displayName.optional() })
+  .register(contracts, {
+    id: 'AcceptInvitationInput',
+    description: 'Without a name, the name on the invitation (or the email) is used.',
+  });
 
 export const InviteInput = z
   .strictObject({ email, roleCode: RoleCode, displayName: displayName.optional() })

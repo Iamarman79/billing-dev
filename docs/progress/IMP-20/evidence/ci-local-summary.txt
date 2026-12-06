@@ -1,0 +1,32 @@
+· Lockfile is up to date, resolution step is skipped
+packages/shared test:  Test Files  2 passed (2)
+packages/shared test:       Tests  8 passed (8)
+packages/invoice-templates test:  Test Files  1 passed (1)
+packages/invoice-templates test:       Tests  6 passed (6)
+packages/billing-engine test:  Test Files  1 passed (1)
+packages/billing-engine test:       Tests  16 passed (16)
+packages/validation test:  Test Files  3 passed (3)
+packages/validation test:       Tests  37 passed (37)
+database test:  Test Files  2 passed (2)
+database test:       Tests  16 passed (16)
+packages/tax-engine test:  Test Files  1 passed (1)
+packages/tax-engine test:       Tests  16 passed (16)
+apps/worker test:  Test Files  3 passed (3)
+apps/worker test:       Tests  12 passed (12)
+apps/api test:  Test Files  5 passed (5)
+apps/api test:       Tests  58 passed (58)
+apps/web test:  Test Files  7 passed (7)
+apps/web test:       Tests  146 passed (146)
+database test:integration:  Test Files  10 passed (10)
+database test:integration:       Tests  97 passed (97)
+apps/worker test:integration:  Test Files  2 passed (2)
+apps/worker test:integration:       Tests  10 passed (10)
+apps/api test:integration:  Test Files  5 passed (5)
+apps/api test:integration:       Tests  77 passed (77)
+  3 skipped
+  73 passed (1.5m)
+  2 passed (2.5s)
+12:31PM INF no leaks found
+12:31PM INF no leaks found
+No known vulnerabilities found
+ALL CI CHECKS PASSED

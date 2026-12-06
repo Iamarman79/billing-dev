@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { randomBytes } from 'node:crypto';
 import {
   type AppEnvironment,
@@ -29,6 +30,8 @@ export interface ApiConfig {
   readonly webAppUrl: string;
   /** Base64 32-byte key for field encryption (bank accounts, IMP-08). Server only. */
   readonly dataEncryptionKey?: string;
+  /** Private document storage folder (IMP-19); `.local/objects` by default in development. */
+  readonly objectStoreDir?: string;
 }
 
 export class ConfigError extends Error {
@@ -183,5 +186,10 @@ export function loadApiConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
     ...optional('supabaseUrl', parseSupabaseUrl(env.SUPABASE_URL, production)),
     ...optional('supabaseSecretKey', parseSecretKey(env.SUPABASE_SECRET_KEY, production)),
     ...optional('dataEncryptionKey', parseDataKey(env.DATA_ENCRYPTION_KEY, production)),
+    ...optional(
+      'objectStoreDir',
+      env.OBJECT_STORE_DIR?.trim() ||
+        (production ? undefined : path.resolve(process.cwd(), '../../.local/objects')),
+    ),
   };
 }

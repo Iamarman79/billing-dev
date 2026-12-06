@@ -6,7 +6,11 @@ import { RELEASE_SCOPE } from './app/release.js';
 import { buildRoutes } from './app/router.js';
 import { ReauthProvider } from './app/reauth.js';
 import { SessionProvider } from './app/session.js';
+import { applyTheme, watchSystemTheme } from './app/theme.js';
 import './styles.css';
+
+applyTheme();
+watchSystemTheme();
 
 const queryClient = new QueryClient({
   defaultOptions: {

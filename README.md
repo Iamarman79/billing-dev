@@ -5,11 +5,10 @@ specifications (PRD-001, TRD-002, WFD-003, UXD-004, SRS-005, BSD-006, IMP-007) a
 [`docs/baseline/`](docs/baseline/). Delivery status is tracked in [`TASKS.md`](TASKS.md)
 and [`PROJECT_STATUS.md`](PROJECT_STATUS.md).
 
-> **Status:** Sprint 1 (IMP-01 to IMP-05) committed and awaiting review. IMP-06/07
-> (identity: real sign-in, MFA, team, audit) and IMP-08 to IMP-10 (company settings,
-> tax registrations, bank accounts, numbering, clients and services) implemented and
-> awaiting review; IMP-08 templates are not built. There are no invoicing features yet.
-> Do not use with real client data.
+> **Status:** Sprint 1 and IMP-06 to IMP-11 committed; IMP-12 to IMP-20 (calculation,
+> tax rules, invoice drafts, approval, issuing with official numbers, background worker,
+> PDFs) implemented and awaiting review. Payments, credit notes and reports are not built
+> yet, and the IRP (e-invoicing) integration is a mock. Do not use with real client data.
 
 ## Repository layout
 
@@ -259,7 +258,8 @@ New to the project or not technical? Read
 [docs/guides/IMP-02-explained-simply.md](docs/guides/IMP-02-explained-simply.md) and
 [docs/guides/IMP-03-04-05-explained-simply.md](docs/guides/IMP-03-04-05-explained-simply.md),
 [docs/guides/IMP-06-07-explained-simply.md](docs/guides/IMP-06-07-explained-simply.md)
-and [docs/guides/IMP-08-10-explained-simply.md](docs/guides/IMP-08-10-explained-simply.md).
+[docs/guides/IMP-08-10-explained-simply.md](docs/guides/IMP-08-10-explained-simply.md)
+and [docs/guides/IMP-12-20-explained-simply.md](docs/guides/IMP-12-20-explained-simply.md).
 
 ## Contributing
 

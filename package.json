@@ -34,7 +34,8 @@
     "db:reset:local": "pnpm --filter @billing/database db:reset:local",
     "admin:bootstrap": "pnpm --filter @billing/api admin:bootstrap",
     "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test",
-    "clean": "pnpm -r clean"
+    "clean": "pnpm -r clean",
+    "db:backup:check": "pnpm --filter @billing/database db:backup:check"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

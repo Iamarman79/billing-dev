@@ -49,6 +49,32 @@
   --shadow-popover: 0 4px 16px rgba(15, 23, 42, 0.12);
 }
 
+/* Dark mode (light/dark/system switch in the header). Same semantic tokens, so every
+   component follows; pairs chosen for WCAG AA contrast (4.5:1 text, 3:1 UI). */
+:root.dark {
+  color-scheme: dark;
+  --color-background: #0b1220;
+  --color-surface: #111a2e;
+  --color-foreground: #e2e8f0;
+  --color-muted-foreground: #a3b1c6;
+  --color-primary: #60a5fa;
+  --color-primary-hover: #93c5fd;
+  --color-primary-foreground: #0b1220;
+  --color-border: #2a3954;
+  --color-input-border: #7d8fab;
+  --color-focus-ring: #93c5fd;
+  --color-success: #86efac;
+  --color-success-bg: #12301f;
+  --color-warning: #fcd34d;
+  --color-warning-bg: #3a2a0a;
+  --color-destructive: #fca5a5;
+  --color-destructive-bg: #3b1414;
+  --color-info: #93c5fd;
+  --color-info-bg: #13284a;
+  --color-neutral-bg: #1b2740;
+  --shadow-popover: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+
 @layer base {
   html {
     background: var(--color-background);

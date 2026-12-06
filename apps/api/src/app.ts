@@ -51,6 +51,11 @@ export interface AppOptions {
   readonly cursorSecret?: string;
   /** Registers authenticated API v1 routes (business modules from IMP-06 onward). */
   readonly routes?: (router: Router, context: RouteContext) => void;
+  /**
+   * Registers the few unauthenticated v1 routes that carry their own proof, e.g. a
+   * short-lived signed download link (IMP-19). Keep this list tiny and reviewed.
+   */
+  readonly publicRoutes?: (router: Router, context: RouteContext) => void;
   /** Maximum JSON body size. */
   readonly bodyLimit?: string;
 }
@@ -157,6 +162,8 @@ export function createApp(options: AppOptions): Express {
   v1.get('/openapi.json', (_req, res) => {
     res.status(200).json(openApi);
   });
+
+  options.publicRoutes?.(v1, { logger: options.logger, cursorSecret: options.cursorSecret ?? '' });
 
   // Everything else is authenticated before routing, so unauthenticated callers cannot
   // learn which resources or routes exist (SRS §15 "consistent policy").

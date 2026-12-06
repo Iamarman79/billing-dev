@@ -33,7 +33,8 @@
     "db:migrate:dev": "tsx --conditions=@billing/source src/cli.ts migrate",
     "db:seed:test": "tsx --conditions=@billing/source src/cli.ts seed",
     "db:reset:local": "tsx --conditions=@billing/source src/cli.ts reset",
-    "migrate:deploy": "node dist/deploy-migrate.js"
+    "migrate:deploy": "node dist/deploy-migrate.js",
+    "db:backup:check": "tsx --conditions=@billing/source src/cli.ts backup-check"
   },
   "dependencies": {
     "pg": "8.23.1",

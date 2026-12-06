@@ -15,8 +15,11 @@
     "admin:bootstrap": "tsx --env-file-if-exists=../../.local/db.env --env-file-if-exists=../../.local/supabase.env --conditions=@billing/source src/cli/bootstrap-admin.ts"
   },
   "dependencies": {
+    "@billing/billing-engine": "workspace:*",
     "@billing/database": "workspace:*",
+    "@billing/invoice-templates": "workspace:*",
     "@billing/shared": "workspace:*",
+    "@billing/tax-engine": "workspace:*",
     "@billing/validation": "workspace:*",
     "@supabase/auth-js": "2.119.2",
     "express": "5.3.0",

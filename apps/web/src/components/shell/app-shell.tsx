@@ -8,6 +8,7 @@ import { useSession } from '../../app/session.js';
 import { useUiStore } from '../../app/ui-store.js';
 import { cn } from '../../lib/cn.js';
 import { Button } from '../ui/button.js';
+import { ThemeSwitch } from './theme-switch.js';
 import { StatusChip } from '../ui/status-chip.js';
 import { SidebarNav } from './sidebar-nav.js';
 
@@ -59,7 +60,7 @@ export function AppShell() {
             </Button>
           </Dialog.Trigger>
           <Dialog.Portal>
-            <Dialog.Overlay className="fixed inset-0 z-40 bg-foreground/40 lg:hidden" />
+            <Dialog.Overlay className="fixed inset-0 z-40 bg-black/50 lg:hidden" />
             <Dialog.Content className="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] overflow-y-auto bg-surface shadow-[var(--shadow-popover)] lg:hidden">
               <div className="flex h-16 items-center justify-between border-b border-border px-4">
                 <Dialog.Title className="text-h3 font-semibold">Navigation</Dialog.Title>
@@ -79,6 +80,10 @@ export function AppShell() {
                   setMobileNavOpen(false);
                 }}
               />
+              <div className="border-t border-border p-4">
+                <p className="mb-2 text-caption text-muted-foreground">Theme</p>
+                <ThemeSwitch large />
+              </div>
             </Dialog.Content>
           </Dialog.Portal>
         </Dialog.Root>
@@ -106,6 +111,7 @@ export function AppShell() {
               {session.kind === 'fixture' && ' · test session'}
             </p>
           </div>
+          <ThemeSwitch className="max-sm:hidden" />
           <Button variant="secondary" size="sm" onClick={onSignOut}>
             <LogOut aria-hidden="true" />
             Sign out

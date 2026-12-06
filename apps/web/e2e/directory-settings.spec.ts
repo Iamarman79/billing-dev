@@ -138,6 +138,20 @@ const DATA: Record<string, unknown> = {
     },
   ],
   '/settings/sequences': [],
+  '/settings/branding': {
+    version: null,
+    accentColor: '#1d4ed8',
+    logoDataUrl: null,
+    footerText: null,
+    showSacHsn: true,
+    showTaxSummary: true,
+    showBank: true,
+    updatedAt: null,
+  },
+  '/settings/branding/preview': {
+    html: '<!doctype html><html lang="en"><head><title>Preview</title></head><body><h1>Tax Invoice</h1></body></html>',
+    templateVersion: 2,
+  },
 };
 const LISTS: Record<string, unknown[]> = { '/clients': [CLIENT], '/services': [SERVICE] };
 
@@ -163,6 +177,7 @@ for (const [path, title, role, text] of [
   ['/settings/company', 'Company settings', 'Administrator', 'XXXX9012'],
   ['/settings/tax', 'Tax and currencies', 'Administrator', '27AAPFU0939F1ZV'],
   ['/settings/numbering', 'Numbering settings', 'Administrator', 'No number sequences yet'],
+  ['/settings/template', 'Invoice template', 'Administrator', 'Using the default design.'],
 ] as const) {
   test(`${title}: accessible, reflows at 320px, shows data`, async ({ page }) => {
     await mockApi(page);

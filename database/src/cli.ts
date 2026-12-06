@@ -21,6 +21,7 @@ import pg from 'pg';
 import { bootstrapDatabase, type RolePasswords } from './bootstrap.js';
 import { assertDisposableDatabase, readEnvironmentMarker } from './guards.js';
 import { DATABASE_PACKAGE_DIR, runMigrations } from './migrate.js';
+import { pendingMigrations } from './schema-check.js';
 import { DB_ROLES } from './roles.js';
 import { seedSyntheticData } from './seed.js';
 import { resolvePostgresBin, startPostgresCluster } from './testing/postgres-server.js';
@@ -114,6 +115,13 @@ async function provisionAndMigrate(credentials: Credentials): Promise<void> {
   const urls = roleUrls(credentials);
   const result = await runMigrations(urls.DIRECT_URL);
   const applied = result.output.match(/Applying migration `[^`]+`/g) ?? [];
+  // Never report "up to date" on trust: compare with what the database recorded.
+  const pending = await withClient(urls.DIRECT_URL, (c) => pendingMigrations(c));
+  if (pending.length > 0) {
+    throw new Error(
+      `migrations still pending after deploy: ${pending.join(', ')}. Prisma said:\n${result.output}`,
+    );
+  }
   say(
     applied.length > 0
       ? `  migrations applied: ${String(applied.length)}`
@@ -195,6 +203,13 @@ async function migrate(): Promise<void> {
   const marker = await withClient(url, (c) => assertDisposableDatabase(c));
   const result = await runMigrations(url);
   const applied = result.output.match(/Applying migration `[^`]+`/g) ?? [];
+  // Never report "up to date" on trust: compare with what the database recorded.
+  const pending = await withClient(url, (c) => pendingMigrations(c));
+  if (pending.length > 0) {
+    throw new Error(
+      `migrations still pending after deploy: ${pending.join(', ')}. Prisma said:\n${result.output}`,
+    );
+  }
   say(
     `Migrations on ${redactDatabaseUrl(url)} (${marker}): ${applied.length > 0 ? applied.join(', ') : 'up to date'}`,
   );
@@ -225,7 +240,139 @@ async function reset(): Promise<void> {
   await seed();
 }
 
-const commands: Record<string, () => Promise<void>> = { up, down, status, migrate, seed, reset };
+/**
+ * Backup and restore rehearsal (IMP-24; IMP-007 §10 "restore rehearsal"): dumps the local
+ * database, restores the dump into a throwaway database, verifies schema, row counts and
+ * ledger/lifecycle invariants there, then drops the copy. The backup file is kept in
+ * .local/backups (git-ignored, owner-only).
+ */
+async function backupCheck(): Promise<void> {
+  const credentials = await loadOrCreateCredentials();
+  if (!(await isRunning())) throw new Error('the local database is not running (run `pnpm db:up`)');
+  const bin = await resolvePostgresBin();
+  const dir = join(LOCAL_DIR, 'backups');
+  await mkdir(dir, { recursive: true, mode: 0o700 });
+  const file = join(dir, `${DATABASE}-${new Date().toISOString().replace(/[:.]/g, '-')}.dump`);
+  const exec = promisify(execFile);
+  await exec(join(bin, 'pg_dump'), [
+    '--format=custom',
+    `--file=${file}`,
+    `--dbname=${adminUrl(credentials, DATABASE)}`,
+  ]);
+  await chmod(file, 0o600);
+  say(`Backup written: ${file}`);
+
+  const copy = 'billing_restore_check';
+  await withClient(adminUrl(credentials), async (c) => {
+    await c.query(`DROP DATABASE IF EXISTS ${c.escapeIdentifier(copy)} WITH (FORCE)`);
+    await c.query(`CREATE DATABASE ${c.escapeIdentifier(copy)}`);
+  });
+  try {
+    await exec(join(bin, 'pg_restore'), [
+      '--exit-on-error',
+      `--dbname=${adminUrl(credentials, copy)}`,
+      file,
+    ]);
+    const count = async (url: string, table: string) =>
+      withClient(url, async (c) =>
+        Number(
+          (await c.query<{ n: string }>(`SELECT count(*) AS n FROM billing.${table}`)).rows[0]?.n,
+        ),
+      );
+    const tables = [
+      'users',
+      'clients',
+      'services',
+      'invoices',
+      'invoice_items',
+      'invoice_snapshots',
+      'document_numbers',
+      'payments',
+      'payment_allocations',
+      'credit_notes',
+      'credit_applications',
+      'audit_logs',
+    ];
+    const problems: string[] = [];
+    const exists = async (t: string): Promise<boolean> =>
+      withClient(adminUrl(credentials, DATABASE), async (c) => {
+        const r = await c.query<{ r: string | null }>('SELECT to_regclass($1)::text AS r', [
+          `billing.${t}`,
+        ]);
+        return (r.rows[0]?.r ?? null) !== null;
+      });
+    for (const t of tables) {
+      if (!(await exists(t))) continue; // an original that is behind the code lacks newer tables
+      const [a, b] = [
+        await count(adminUrl(credentials, DATABASE), t),
+        await count(adminUrl(credentials, copy), t),
+      ];
+      if (a !== b) problems.push(`${t}: ${String(a)} rows in the original, ${String(b)} restored`);
+    }
+    // The copy must hold exactly the original's migration history. An original that is
+    // merely behind the code is reported, not failed (`pnpm db:up` fixes that).
+    const history = async (database: string) =>
+      withClient(adminUrl(credentials, database), async (c) =>
+        (
+          await c.query<{ migration_name: string }>(
+            `SELECT migration_name FROM billing._prisma_migrations
+              WHERE finished_at IS NOT NULL AND rolled_back_at IS NULL ORDER BY migration_name`,
+          )
+        ).rows
+          .map((r) => r.migration_name)
+          .join(','),
+      );
+    if ((await history(DATABASE)) !== (await history(copy)))
+      problems.push('migration history differs between the original and the restore');
+    const behind = await withClient(adminUrl(credentials, DATABASE), (c) => pendingMigrations(c));
+    if (behind.length > 0)
+      say(`Note: the original is behind the code (${behind.join(', ')}); run \`pnpm db:up\`.`);
+    await withClient(adminUrl(credentials, copy), async (c) => {
+      const checks: [string, string][] = [
+        [
+          'invoices paid beyond their total',
+          'SELECT count(*) AS n FROM billing.invoice_balances WHERE balance < 0',
+        ],
+        [
+          'over-allocated payments',
+          'SELECT count(*) AS n FROM billing.payment_balances WHERE allocated > amount OR allocated < 0 OR (reversed AND allocated <> 0)',
+        ],
+        [
+          'issued invoices without number or snapshot',
+          `SELECT count(*) AS n FROM billing.invoices i WHERE i.state IN ('ISSUED', 'STATUTORY_PENDING')
+           AND (NOT EXISTS (SELECT 1 FROM billing.invoice_snapshots s WHERE s.invoice_id = i.id) OR NOT EXISTS (SELECT 1 FROM billing.document_numbers d WHERE d.invoice_id = i.id))`,
+        ],
+        [
+          'snapshots whose totals do not add up',
+          'SELECT count(*) AS n FROM billing.invoice_snapshots WHERE total <> taxable + tax_total + rounding',
+        ],
+      ];
+      for (const [label, sql] of checks) {
+        const n = Number((await c.query<{ n: string }>(sql)).rows[0]?.n);
+        if (n > 0) problems.push(`${label}: ${String(n)}`);
+      }
+    });
+    if (problems.length > 0)
+      throw new Error(`restore check FAILED:\n  - ${problems.join('\n  - ')}`);
+    say(
+      `Restore check passed: ${String(tables.length)} tables match, ledger and lifecycle invariants hold.`,
+    );
+  } finally {
+    await withClient(adminUrl(credentials), (c) =>
+      c.query(`DROP DATABASE IF EXISTS ${c.escapeIdentifier(copy)} WITH (FORCE)`),
+    );
+  }
+}
+
+const commands: Record<string, () => Promise<void>> = {
+  up,
+  down,
+  status,
+  migrate,
+  seed,
+  reset,
+  'backup-check': backupCheck,
+};
 const name = process.argv[2] ?? '';
 const command = commands[name];
 if (command === undefined) {

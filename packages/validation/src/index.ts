@@ -1,10 +1,14 @@
 export * from './envelopes.js';
 export * from './errors.js';
 export * from './health.js';
+export * from './credits.js';
 export * from './directory.js';
 export * from './identity.js';
+export * from './invoices.js';
+export * from './payments.js';
 export * from './openapi.js';
 export * from './primitives.js';
+export * from './quotes.js';
 export * from './settings.js';
 export * from './tax-ids.js';
 export { contracts } from './registry.js';
