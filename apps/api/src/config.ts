@@ -32,6 +32,8 @@ export interface ApiConfig {
   readonly dataEncryptionKey?: string;
   /** Private document storage folder (IMP-19); `.local/objects` by default in development. */
   readonly objectStoreDir?: string;
+  /** Minutes between recurring-draft runs (IMP-31); 0 turns the timer off. Default 15. */
+  readonly recurringRunMinutes: number;
 }
 
 export class ConfigError extends Error {
@@ -164,6 +166,14 @@ function optional<K extends string>(key: K, value: string | undefined): Partial<
   return value === undefined ? {} : ({ [key]: value } as Record<K, string>);
 }
 
+function parseRunMinutes(raw: string | undefined): number {
+  const v = raw?.trim();
+  if (v === undefined || v === '') return 15;
+  if (!/^\d{1,4}$/.test(v) || Number(v) > 1440)
+    throw new ConfigError('RECURRING_RUN_MINUTES must be a whole number of minutes from 0 to 1440');
+  return Number(v);
+}
+
 /**
  * Reads API configuration from the environment. Render injects PORT, which
  * takes precedence over the local-development API_PORT.
@@ -182,6 +192,7 @@ export function loadApiConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
     ...(databaseUrl === undefined ? {} : { databaseUrl }),
     corsOrigins: parseCorsOrigins(env.API_CORS_ORIGINS, production),
     cursorSecret: cursorSecret(env.API_CURSOR_SECRET, production),
+    recurringRunMinutes: parseRunMinutes(env.RECURRING_RUN_MINUTES),
     webAppUrl: parseWebAppUrl(env.WEB_APP_URL, production),
     ...optional('supabaseUrl', parseSupabaseUrl(env.SUPABASE_URL, production)),
     ...optional('supabaseSecretKey', parseSecretKey(env.SUPABASE_SECRET_KEY, production)),

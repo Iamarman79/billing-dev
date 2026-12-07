@@ -9,6 +9,8 @@ export * from './payments.js';
 export * from './openapi.js';
 export * from './primitives.js';
 export * from './quotes.js';
+export * from './recurring.js';
+export * from './reports.js';
 export * from './settings.js';
 export * from './tax-ids.js';
 export { contracts } from './registry.js';

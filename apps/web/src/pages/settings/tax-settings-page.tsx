@@ -1,3 +1,5 @@
+import { InternationalPolicyCard } from './international-policy-card.js';
+import { TaxRulesCard } from './tax-rules-card.js';
 import {
   CompanySettings,
   Currency,
@@ -108,6 +110,8 @@ export function TaxSettingsPage() {
       />
       <SettingsNav />
       <ReadinessPanel />
+      <InternationalPolicyCard />
+      <TaxRulesCard />
       {dialog === null && <NoticeBanner notice={action.notice ?? action.errorNotice()} />}
 
       <div className="grid gap-6">

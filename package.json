@@ -23,6 +23,7 @@
     "test": "pnpm -r test",
     "test:integration": "pnpm -r test:integration",
     "test:e2e": "pnpm --filter @billing/web test:e2e",
+    "test:e2e:v1": "pnpm --filter @billing/web test:e2e:v1",
     "test:e2e:prod": "pnpm --filter @billing/web test:e2e:prod",
     "contracts:generate": "pnpm --filter @billing/validation contracts:generate",
     "smoke": "node scripts/smoke.js",

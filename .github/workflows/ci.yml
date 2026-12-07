@@ -101,6 +101,8 @@ jobs:
       - name: Install Chromium for Playwright
         run: pnpm --filter @billing/web exec playwright install --with-deps chromium
       - run: pnpm test:e2e
+      - name: Browser tests for the full v1 scope (P1 screens, role matrix)
+        run: pnpm test:e2e:v1
       - name: Production build under production security headers
         run: |
           pnpm --filter @billing/web build

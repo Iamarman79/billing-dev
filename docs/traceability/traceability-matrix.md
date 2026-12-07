@@ -8,7 +8,7 @@ Status values: planned → in progress → implemented → verified → accepted
 "Verified (local)" means it was checked by the implementer on a local machine. It
 is not CI evidence and not QA acceptance.
 
-_Last updated: 2026-12-03 (IMP-03 to IMP-30)._
+_Last updated: 2026-12-07 (IMP-03 to IMP-35)._
 
 ## Requirement → implementation → evidence
 
@@ -58,36 +58,40 @@ _Last updated: 2026-12-03 (IMP-03 to IMP-30)._
 
 ## Task → requirement index
 
-| IMP              | Requirements (from IMP-007 §06 / §20)       | Status                                                                     |
-| ---------------- | ------------------------------------------- | -------------------------------------------------------------------------- |
-| IMP-01           | TR-01, TR-02, TR-13, NFR-09, NFR-10; AT-27  | Implemented: verified locally, awaiting review                             |
-| IMP-02           | SR-X01/03; AT-22/27 (BSD-006 §02, §26 M01a) | Implemented: verified locally, awaiting review                             |
-| IMP-03           | TR-11; AT-18/22/27                          | Implemented: verified locally, awaiting review                             |
-| IMP-04           | UX-01–04/11–14; AT-26                       | Implemented: verified locally, awaiting review                             |
-| IMP-05           | TR-13/14; AT-25/27                          | Implemented: verified locally; blocked on provider accounts                |
-| IMP-06           | SR-01, SR-10; AT-01/21/22                   | Implemented: verified locally (incl. live Supabase check), awaiting review |
-| IMP-07           | SR-01, SR-10; AT-01/21                      | Implemented: verified locally (automated); manual sign-in test pending     |
-| IMP-08           | SR-02; AT-02/21                             | Partially implemented: verified locally; templates not built               |
-| IMP-09           | SR-03; AT-03/22                             | Implemented: verified locally, awaiting review                             |
-| IMP-10           | SR-02/03; AT-02/03/26                       | Implemented: verified locally (automated); manual test pending             |
-| IMP-11           | SR-04/05/X02; AT-04/05/23                   | Implemented: verified locally, awaiting review                             |
-| IMP-12           | SR-05.2/4; AT-05/08                         | Implemented: verified locally; fixtures await finance approval             |
-| IMP-13           | SR-05; AT-05/06/08                          | Implemented: verified locally; rules await finance confirmation            |
-| IMP-14           | SR-04; AT-03/04/18                          | Implemented: verified locally, awaiting review                             |
-| IMP-15           | SR-04/05/09; AT-04/18/26                    | Implemented: verified locally (automated); manual test pending             |
-| IMP-16           | SR-06/X03; AT-09/10/21/22                   | Implemented: verified locally, awaiting review                             |
-| IMP-17           | SR-06; AT-09/10                             | Implemented: verified locally; cancellation rule pending D02               |
-| IMP-18           | SR-05.3/X02; AT-07/23                       | Implemented: verified locally (mock IRP)                                   |
-| IMP-19           | SR-07; AT-11/22                             | Implemented: verified locally; PDF inspection pending                      |
-| IMP-20           | SR-06/07; AT-07/09/11                       | Implemented: verified locally (automated); manual test pending             |
-| IMP-21           | SR-08.1–3, SR-X03; AT-12/13                 | Implemented: verified locally, awaiting review                             |
-| IMP-22           | SR-08; AT-12/13/26                          | Implemented: verified locally (automated); manual test pending             |
-| IMP-23           | SR-09/10; AT-20/21                          | Implemented: verified locally, awaiting review                             |
-| IMP-24           | SR-X01/X03; AT-09/10/12/13/21/22/26         | Partially implemented: verified locally; staging drill blocked (IMP-05)    |
-| IMP-25           | NFR-07; AT-26/27                            | Partially implemented: documents drafted; walkthrough and decision blocked |
-| IMP-26           | SR-12.1–2, SR-15 (schema); AT-14            | Implemented: verified locally, awaiting review                             |
-| IMP-27           | SR-12, SR-15.1–2; AT-14/15                  | Implemented: verified locally (automated); PDFs and manual test pending    |
-| IMP-28           | SR-11.1–2; AT-17                            | Implemented: verified locally, awaiting review                             |
-| IMP-29           | SR-11; AT-17/26                             | Implemented: verified locally (automated); manual test pending             |
-| IMP-30           | SR-08/11/12/15; AT-12–15/17                 | Partially implemented: regression passed; finance sign-off pending         |
-| IMP-31 to IMP-40 | See IMP-007 §19–21                          | Planned                                                                    |
+| IMP                      | Requirements (from IMP-007 §06 / §20)       | Status                                                                                       |
+| ------------------------ | ------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| IMP-01                   | TR-01, TR-02, TR-13, NFR-09, NFR-10; AT-27  | Implemented: verified locally, awaiting review                                               |
+| IMP-02                   | SR-X01/03; AT-22/27 (BSD-006 §02, §26 M01a) | Implemented: verified locally, awaiting review                                               |
+| IMP-03                   | TR-11; AT-18/22/27                          | Implemented: verified locally, awaiting review                                               |
+| IMP-04                   | UX-01–04/11–14; AT-26                       | Implemented: verified locally, awaiting review                                               |
+| IMP-05                   | TR-13/14; AT-25/27                          | Implemented: verified locally; blocked on provider accounts                                  |
+| IMP-06                   | SR-01, SR-10; AT-01/21/22                   | Implemented: verified locally (incl. live Supabase check), awaiting review                   |
+| IMP-07                   | SR-01, SR-10; AT-01/21                      | Implemented: verified locally (automated); manual sign-in test pending                       |
+| IMP-08                   | SR-02; AT-02/21                             | Partially implemented: verified locally; templates not built                                 |
+| IMP-09                   | SR-03; AT-03/22                             | Implemented: verified locally, awaiting review                                               |
+| IMP-10                   | SR-02/03; AT-02/03/26                       | Implemented: verified locally (automated); manual test pending                               |
+| IMP-11                   | SR-04/05/X02; AT-04/05/23                   | Implemented: verified locally, awaiting review                                               |
+| IMP-12                   | SR-05.2/4; AT-05/08                         | Implemented: verified locally; fixtures await finance approval                               |
+| IMP-13                   | SR-05; AT-05/06/08                          | Implemented: verified locally; rules await finance confirmation                              |
+| IMP-14                   | SR-04; AT-03/04/18                          | Implemented: verified locally, awaiting review                                               |
+| IMP-15                   | SR-04/05/09; AT-04/18/26                    | Implemented: verified locally (automated); manual test pending                               |
+| IMP-16                   | SR-06/X03; AT-09/10/21/22                   | Implemented: verified locally, awaiting review                                               |
+| IMP-17                   | SR-06; AT-09/10                             | Implemented: verified locally; cancellation rule pending D02                                 |
+| IMP-18                   | SR-05.3/X02; AT-07/23                       | Implemented: verified locally (mock IRP)                                                     |
+| IMP-19                   | SR-07; AT-11/22                             | Implemented: verified locally; PDF inspection pending                                        |
+| IMP-20                   | SR-06/07; AT-07/09/11                       | Implemented: verified locally (automated); manual test pending                               |
+| IMP-21                   | SR-08.1–3, SR-X03; AT-12/13                 | Implemented: verified locally, awaiting review                                               |
+| IMP-22                   | SR-08; AT-12/13/26                          | Implemented: verified locally (automated); manual test pending                               |
+| IMP-23                   | SR-09/10; AT-20/21                          | Implemented: verified locally, awaiting review                                               |
+| IMP-24                   | SR-X01/X03; AT-09/10/12/13/21/22/26         | Partially implemented: verified locally; staging drill blocked (IMP-05)                      |
+| IMP-25                   | NFR-07; AT-26/27                            | Partially implemented: documents drafted; walkthrough and decision blocked                   |
+| IMP-26                   | SR-12.1–2, SR-15 (schema); AT-14            | Implemented: verified locally, awaiting review                                               |
+| IMP-27                   | SR-12, SR-15.1–2; AT-14/15                  | Implemented: verified locally (automated); PDFs and manual test pending                      |
+| IMP-28                   | SR-11.1–2; AT-17                            | Implemented: verified locally, awaiting review                                               |
+| IMP-29                   | SR-11; AT-17/26                             | Implemented: verified locally (automated); manual test pending                               |
+| IMP-30                   | SR-08/11/12/15; AT-12–15/17                 | Partially implemented: regression passed; finance sign-off pending                           |
+| IMP-31                   | SR-13; AT-19/23                             | Implemented: verified locally; migration review pending                                      |
+| IMP-32                   | SR-13; AT-19/26                             | Implemented: verified locally (automated); manual test pending                               |
+| IMP-34                   | SR-16.1–2; AT-20/22/24                      | Implemented: verified locally; finance approval of definitions pending                       |
+| IMP-35                   | SR-13–16; AT-16/19/20/26                    | Partially implemented: reports UI and v1 regression verified; notifications blocked (IMP-33) |
+| IMP-33, IMP-36 to IMP-40 | See IMP-007 §19–21                          | Planned                                                                                      |

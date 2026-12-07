@@ -12,7 +12,8 @@
     "test": "vitest run",
     "clean": "rm -rf dist",
     "test:e2e": "playwright test",
-    "test:e2e:prod": "playwright test -c playwright.prod.config.ts"
+    "test:e2e:prod": "playwright test -c playwright.prod.config.ts",
+    "test:e2e:v1": "playwright test -c playwright.v1.config.ts"
   },
   "dependencies": {
     "@billing/shared": "workspace:*",

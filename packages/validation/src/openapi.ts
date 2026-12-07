@@ -11,6 +11,8 @@ import './invoices.js';
 import './payments.js';
 import './credits.js';
 import './quotes.js';
+import './recurring.js';
+import './reports.js';
 
 export const API_VERSION = 'v1';
 export const API_BASE_PATH = '/api/v1';

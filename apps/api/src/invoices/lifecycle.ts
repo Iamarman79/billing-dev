@@ -28,6 +28,8 @@ export const SNAPSHOT_SCHEMA_VERSION = 1;
 interface Actor {
   readonly userId: string;
   readonly requestId: string;
+  /** Administrators (document.approveown): their own invoices need no second approver. */
+  readonly selfApprove?: boolean;
 }
 
 const fieldError = (path: string, code: string, message: string) =>
@@ -147,6 +149,20 @@ export function createInvoiceLifecycle(pool: pg.Pool, repo: InvoiceRepository) {
           requestId: actor.requestId,
           summary: { revision: row.revision },
         });
+        // An administrator's own invoice is approved on submit (owner decision 2026-12-07).
+        if (actor.selfApprove === true) {
+          await c.query(`UPDATE billing.invoices SET state = 'APPROVED' WHERE id = $1`, [id]);
+          await approval(c, id, row.revision, 'APPROVE', contentHash, actor);
+          await event(c, id, 'PENDING_APPROVAL', 'APPROVED', row.revision, actor);
+          await audit(c, {
+            actorId: actor.userId,
+            action: 'invoice.approved',
+            entityType: 'invoice',
+            entityId: id,
+            requestId: actor.requestId,
+            summary: { revision: row.revision, selfApproved: true },
+          });
+        }
       });
     },
 
@@ -184,10 +200,12 @@ export function createInvoiceLifecycle(pool: pg.Pool, repo: InvoiceRepository) {
         const s = submit.rows[0];
         if (s === undefined)
           throw fieldError('body', 'not_submitted', 'This revision was not submitted');
-        if (actor.userId === row.created_by || actor.userId === s.actor_id)
+        if (
+          actor.selfApprove !== true &&
+          (actor.userId === row.created_by || actor.userId === s.actor_id)
+        )
           throw new ApiError('FORBIDDEN', {
-            message:
-              'You prepared this invoice, so another Finance or Administrator user must approve it.',
+            message: 'You prepared this invoice, so an administrator must approve it.',
           });
         const { contentHash } = await evaluateStored(c, id);
         if (contentHash !== s.content_hash)
@@ -442,6 +460,30 @@ export function createInvoiceLifecycle(pool: pg.Pool, repo: InvoiceRepository) {
           },
         );
         return { replayed: result.replayed };
+      });
+    },
+
+    /**
+     * DRAFT / PENDING_APPROVAL / APPROVED → DISCARDED (administrators). Never numbered, so
+     * the invoice series keeps no gap; the record and its history are kept, not deleted.
+     */
+    async discard(id: string, expectedRevision: number, reason: string, actor: Actor) {
+      await withTransaction(pool, async (c) => {
+        const row = await lockInvoice(c, id, expectedRevision, [
+          'DRAFT',
+          'PENDING_APPROVAL',
+          'APPROVED',
+        ]);
+        await c.query(`UPDATE billing.invoices SET state = 'DISCARDED' WHERE id = $1`, [id]);
+        await event(c, id, row.state, 'DISCARDED', row.revision, actor, reason);
+        await audit(c, {
+          actorId: actor.userId,
+          action: 'invoice.discarded',
+          entityType: 'invoice',
+          entityId: id,
+          requestId: actor.requestId,
+          summary: { revision: row.revision, from: row.state },
+        });
       });
     },
 

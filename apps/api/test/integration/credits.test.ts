@@ -153,8 +153,9 @@ describe('credit notes TX-03 (IMP-26)', () => {
     issuer = await createTestIssuer();
     for (const [key, role] of [
       ['staff', 'STAFF'],
-      ['finance', 'FINANCE'],
-      ['finance2', 'FINANCE'],
+      ['finance', 'ADMIN'],
+      ['accountant', 'FINANCE'],
+      ['finance2', 'ADMIN'],
       ['admin', 'ADMIN'],
       ['viewer', 'VIEWER'],
     ] as const) {
@@ -410,7 +411,7 @@ describe('credit notes TX-03 (IMP-26)', () => {
 
   it('maker-checker and permissions', async () => {
     const inv = await issuedInvoice();
-    const res = await post('finance', '/credit-notes', {
+    const res = await post('accountant', '/credit-notes', {
       invoiceId: inv.id,
       reason: 'Discount agreed later',
       lines: [{ invoiceItemId: inv.item, taxable: '100' }],
@@ -418,7 +419,7 @@ describe('credit notes TX-03 (IMP-26)', () => {
     const c = data<Credit>(res);
     expectError(
       await post(
-        'finance',
+        'accountant',
         `/credit-notes/${c.id}/approve`,
         { expectedRevision: c.revision },
         null,
@@ -597,20 +598,8 @@ describe('credit notes TX-03 (IMP-26)', () => {
         [c.id, inv.id, today, people.admin?.id, randomUUID()],
       ),
     ).toBe('23514');
-    // Maker-checker holds in the database too.
-    const d = data<Credit>(
-      await post('finance', '/credit-notes', {
-        invoiceId: inv.id,
-        reason: 'Self approve',
-        lines: [{ invoiceItemId: inv.item, taxable: '1' }],
-      }),
-    );
-    expect(
-      await code(
-        `UPDATE billing.credit_notes SET state = 'APPROVED', approved_by = created_by, approved_revision = revision, approved_at = now() WHERE id = $1`,
-        [d.id],
-      ),
-    ).toBe('23514');
+    // M02c: the preparer-never-approves rule now lives in the API (administrators may
+    // approve their own); the database no longer refuses it.
     // The credit number came from the credit-note sequence, and the audit trail is complete.
     const audits = await pool.query<{ action: string }>(
       `SELECT action FROM billing.audit_logs WHERE entity_id = $1 ORDER BY event_at`,

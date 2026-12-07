@@ -140,8 +140,9 @@ describe('invoice lifecycle TX-01 (IMP-17)', () => {
     issuer = await createTestIssuer();
     for (const [key, role] of [
       ['staff', 'STAFF'],
-      ['finance', 'FINANCE'],
-      ['finance2', 'FINANCE'],
+      ['finance', 'ADMIN'],
+      ['accountant', 'FINANCE'],
+      ['finance2', 'ADMIN'],
       ['admin', 'ADMIN'],
       ['viewer', 'VIEWER'],
     ] as const) {
@@ -282,25 +283,53 @@ describe('invoice lifecycle TX-01 (IMP-17)', () => {
       expectError(edit, 422, 'VALIDATION_FAILED');
     });
 
-    it('maker-checker: the preparer can never approve their own invoice (D03 #4)', async () => {
+    it("only administrators approve; an administrator's own invoice is approved on submit (M02c)", async () => {
       const d = await draft('staff');
       await act('staff', d.id, 'submit', { expectedRevision: d.revision });
+      for (const who of ['staff', 'accountant'] as const)
+        expectError(
+          await act(who, d.id, 'approve', { expectedRevision: d.revision }),
+          403,
+          'FORBIDDEN',
+        );
+      expect(
+        (await act('finance2', d.id, 'approve', { expectedRevision: d.revision })).status,
+      ).toBe(200); // finance2 is an administrator
+      const own = await draft('admin');
+      const submitted = await act('admin', own.id, 'submit', { expectedRevision: own.revision });
+      expect(submitted.status).toBe(200);
+      expect((submitted.body as { data: { state: string } }).data.state).toBe('APPROVED');
+      const history = await pool.query<{ action: string; actor_id: string }>(
+        `SELECT action, actor_id FROM billing.invoice_approvals WHERE invoice_id = $1 ORDER BY created_at`,
+        [own.id],
+      );
+      expect(history.rows.map((r) => r.action)).toEqual(['SUBMIT', 'APPROVE']);
+    });
+
+    it('only administrators delete never-issued invoices; deleted ones leave the list (M02c)', async () => {
+      const d = await draft('staff');
       expectError(
-        await act('staff', d.id, 'approve', { expectedRevision: d.revision }),
-        403,
-        'FORBIDDEN',
-      ); // no permission
-      const own = await draft('finance');
-      await act('finance', own.id, 'submit', { expectedRevision: own.revision });
-      const denied = expectError(
-        await act('finance', own.id, 'approve', { expectedRevision: own.revision }),
+        await act('accountant', d.id, 'discard', {
+          expectedRevision: d.revision,
+          reason: 'Duplicate',
+        }),
         403,
         'FORBIDDEN',
       );
-      expect(denied.message).toMatch(/another Finance or Administrator/);
-      expect(
-        (await act('finance2', own.id, 'approve', { expectedRevision: own.revision })).status,
-      ).toBe(200);
+      const gone = await act('admin', d.id, 'discard', {
+        expectedRevision: d.revision,
+        reason: 'Duplicate',
+      });
+      expect((gone.body as { data: { state: string } }).data.state).toBe('DISCARDED');
+      expectError(
+        await act('admin', d.id, 'discard', { expectedRevision: d.revision, reason: 'Again' }),
+        422,
+        'VALIDATION_FAILED',
+      );
+      const list = await request(app)
+        .get('/api/v1/invoices')
+        .set(await as(people.admin));
+      expect((list.body as { data: { id: string }[] }).data.map((i) => i.id)).not.toContain(d.id);
     });
 
     it('returns need a reason and go back to draft; stale approvals fail (AT-09)', async () => {
@@ -775,7 +804,10 @@ describe('invoice lifecycle TX-01 (IMP-17)', () => {
   });
 
   describe('invoice template branding', () => {
-    const PNG = `data:image/png;base64,${Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]).toString('base64')}`;
+    const svg = (x: string) => `data:image/svg+xml;base64,${Buffer.from(x).toString('base64')}`;
+    const PNG = svg(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#0f766e"/></svg>',
+    );
     const body = (over: object = {}) => ({
       accentColor: '#0F766E',
       logoDataUrl: PNG,
@@ -796,12 +828,12 @@ describe('invoice lifecycle TX-01 (IMP-17)', () => {
       expectError(
         await request(app)
           .put('/api/v1/settings/branding')
-          .set(await as(people.finance))
+          .set(await as(people.accountant))
           .send(body()),
         403,
         'FORBIDDEN',
       );
-      const fake = `data:image/png;base64,${Buffer.from('not really an image').toString('base64')}`;
+      const fake = svg('not really an image');
       const err = expectError(
         await request(app)
           .put('/api/v1/settings/branding')
@@ -815,10 +847,30 @@ describe('invoice lifecycle TX-01 (IMP-17)', () => {
         await request(app)
           .put('/api/v1/settings/branding')
           .set(await as(people.admin))
-          .send(body({ logoDataUrl: 'data:image/svg+xml;base64,PHN2Zz4=' })),
+          .send(
+            body({
+              logoDataUrl: `data:image/png;base64,${Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1]).toString('base64')}`,
+            }),
+          ),
         422,
         'VALIDATION_FAILED',
       );
+      for (const unsafe of [
+        '<svg><script>alert(1)</script></svg>',
+        '<svg onload="alert(1)"></svg>',
+        '<svg><image href="https://evil.example/x.png"/></svg>',
+        '<svg><foreignObject><div>x</div></foreignObject></svg>',
+        '<svg><animate attributeName="x"/></svg>',
+        '<svg><rect style="fill:url(https://evil.example/a)"/></svg>',
+      ])
+        expectError(
+          await request(app)
+            .put('/api/v1/settings/branding')
+            .set(await as(people.admin))
+            .send(body({ logoDataUrl: svg(unsafe) })),
+          422,
+          'VALIDATION_FAILED',
+        );
       const savedRes = await request(app)
         .put('/api/v1/settings/branding')
         .set(await as(people.admin))

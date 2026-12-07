@@ -71,6 +71,15 @@ _Last updated: 2026-12-03. Source of truth for tasks: [TASKS.md](TASKS.md)._
 | IMP-29 | Implemented: verified locally; manual test pending      | Quotation screens (scope v1). [Report](docs/progress/IMP-29/completion-report.md)                                                                                                                                      |
 | IMP-30 | Partially implemented: finance sign-off pending         | AT-12–15/17 regression passed locally; credit/refund policies and PDFs need finance. [Report](docs/progress/IMP-30/completion-report.md)                                                                               |
 
+## Sprint 7 progress
+
+| Task   | Status                                                                                                   | Notes                                                                                                                                                   |
+| ------ | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| IMP-31 | Implemented: verified locally, awaiting review                                                           | Recurring schedules: one draft per date, pause, missed runs to review, never issues. [Report](docs/progress/IMP-31/completion-report.md)                |
+| IMP-32 | Implemented: verified locally (automated); manual test pending                                           | Recurring screens (scope v1). [Report](docs/progress/IMP-32/completion-report.md)                                                                       |
+| IMP-34 | Implemented: verified locally; definitions need finance approval                                         | Six as-of reports and CSV/XLSX exports (API; screens are IMP-35). [Report](docs/progress/IMP-34/completion-report.md)                                   |
+| IMP-35 | Partially implemented: reports screen and v1 regression verified locally; notifications blocked (IMP-33) | Reports screen with drill-down and downloads; browser checks for every P1 screen and a role matrix. [Report](docs/progress/IMP-35/completion-report.md) |
+
 ## What exists today
 
 - A pnpm workspace on Node 26.14.0 LTS and pnpm 12.24.0, with exact pins, a 3-day
@@ -96,30 +105,32 @@ _Last updated: 2026-12-03. Source of truth for tasks: [TASKS.md](TASKS.md)._
 
 ## Pending approvals
 
-| #   | Item                                                                                                                       | Owner                      |
-| --- | -------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| 1   | IMP-01 code review and merge                                                                                               | Engineering lead           |
-| 2   | ADR-0001 (runtime and toolchain pinning, release-age policy)                                                               | Engineering lead           |
-| 3   | `AGENTS.md` draft (derived from IMP-007 §17)                                                                               | Engineering lead           |
-| 4   | Independent clean-clone validation (IMP-007 §06)                                                                           | QA                         |
-| 5   | Docs folder convention (`docs/decisions` vs `docs/adr`; `docs/progress/<task>`)                                            | Engineering lead           |
-| 6   | IMP-02 code review, including the **mandatory** review of M01a grants/roles; ADR-0002                                      | Engineering lead           |
-| 7   | Database provisioning runbook (draft) before any Supabase project is provisioned                                           | Engineering lead + Ops     |
-| 8   | QA validation of the isolated fixture lifecycle (IMP-007 §06)                                                              | QA                         |
-| 9   | IMP-08 **templates** scope: build now, or move to document generation (IMP-18/19)                                          | Product + Engineering      |
-| 10  | IMP-08 migration/grants review (mandatory); encryption-key handling per environment                                        | Engineering lead           |
-| 11  | Numbering format and yearly restart (D02); readiness rules                                                                 | Finance                    |
-| 12  | IMP-11 migration/grants review (mandatory), incl. DELETE on draft lines; tax treatment list (D01)                          | Engineering lead + Finance |
-| 13  | Finance approval of the calculation fixtures and rounding policy (IMP-12) and of the tax-context rules (IMP-13) — D01      | Finance                    |
-| 14  | Settings screens for tax rules, LUTs and exchange rates (not in any task yet; needed before real invoices)                 | Product + Engineering      |
-| 15  | IMP-16/19 migrations and grants review (mandatory); Playwright-for-Puppeteer substitution (IMP-19)                         | Engineering lead           |
-| 16  | D02: cancellation window and back-dating; e-invoicing applicability per registration; real IRP provider                    | Finance + Product          |
-| 17  | Inspect a sample issued PDF (layout, legal fields, totals); approve template branding                                      | Finance + Product          |
-| 18  | IMP-21 migration/grants review (mandatory); partial reversals and cross-currency settlement (D02)                          | Engineering lead + Finance |
-| 19  | Should VIEWER see payments (`payment.read`)? Needs a role-grant migration if yes                                           | Product                    |
-| 20  | Manual screen-reader pass of the P0 screens (UXD §14)                                                                      | QA                         |
-| 21  | IMP-26 M03b migration/grants review (mandatory); credit policy D02 (refunds, cross-invoice use, cancellation, IRP credits) | Engineering lead + Finance |
-| 22  | IMP-28 M04b migration/grants review (mandatory); IMP-30 finance adjustment sign-off                                        | Engineering lead + Finance |
+| #   | Item                                                                                                                                                           | Owner                          |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| 1   | IMP-01 code review and merge                                                                                                                                   | Engineering lead               |
+| 2   | ADR-0001 (runtime and toolchain pinning, release-age policy)                                                                                                   | Engineering lead               |
+| 3   | `AGENTS.md` draft (derived from IMP-007 §17)                                                                                                                   | Engineering lead               |
+| 4   | Independent clean-clone validation (IMP-007 §06)                                                                                                               | QA                             |
+| 5   | Docs folder convention (`docs/decisions` vs `docs/adr`; `docs/progress/<task>`)                                                                                | Engineering lead               |
+| 6   | IMP-02 code review, including the **mandatory** review of M01a grants/roles; ADR-0002                                                                          | Engineering lead               |
+| 7   | Database provisioning runbook (draft) before any Supabase project is provisioned                                                                               | Engineering lead + Ops         |
+| 8   | QA validation of the isolated fixture lifecycle (IMP-007 §06)                                                                                                  | QA                             |
+| 9   | IMP-08 **templates** scope: build now, or move to document generation (IMP-18/19)                                                                              | Product + Engineering          |
+| 10  | IMP-08 migration/grants review (mandatory); encryption-key handling per environment                                                                            | Engineering lead               |
+| 11  | Numbering format and yearly restart (D02); readiness rules                                                                                                     | Finance                        |
+| 12  | IMP-11 migration/grants review (mandatory), incl. DELETE on draft lines; tax treatment list (D01)                                                              | Engineering lead + Finance     |
+| 13  | Finance approval of the calculation fixtures and rounding policy (IMP-12) and of the tax-context rules (IMP-13) — D01                                          | Finance                        |
+| 14  | Settings screens for tax rules, LUTs and exchange rates (not in any task yet; needed before real invoices)                                                     | Product + Engineering          |
+| 15  | IMP-16/19 migrations and grants review (mandatory); Playwright-for-Puppeteer substitution (IMP-19)                                                             | Engineering lead               |
+| 16  | D02: cancellation window and back-dating; e-invoicing applicability per registration; real IRP provider                                                        | Finance + Product              |
+| 17  | Inspect a sample issued PDF (layout, legal fields, totals); approve template branding                                                                          | Finance + Product              |
+| 18  | IMP-21 migration/grants review (mandatory); partial reversals and cross-currency settlement (D02)                                                              | Engineering lead + Finance     |
+| 19  | Should VIEWER see payments (`payment.read`)? Needs a role-grant migration if yes                                                                               | Product                        |
+| 20  | Manual screen-reader pass of the P0 screens (UXD §14)                                                                                                          | QA                             |
+| 21  | IMP-26 M03b migration/grants review (mandatory); credit policy D02 (refunds, cross-invoice use, cancellation, IRP credits)                                     | Engineering lead + Finance     |
+| 24  | IMP-31 M04c migration/grants review (mandatory); generation in API vs worker; month-end, 3-day missed-run grace and resume defaults                            | Engineering lead + Finance/Ops |
+| 22  | IMP-28 M04b migration/grants review (mandatory); IMP-30 finance adjustment sign-off                                                                            | Engineering lead + Finance     |
+| 25  | IMP-34 report definitions (aging buckets, cohort collection rate, statement and tax-summary scope, credit-note FX); synchronous exports instead of export jobs | Finance + Engineering lead     |
 
 ## Decisions (IMP-007 §18)
 

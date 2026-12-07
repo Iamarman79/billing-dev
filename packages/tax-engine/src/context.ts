@@ -59,7 +59,32 @@ export interface ExportAuthorizationFacts {
   readonly validTo: string;
 }
 
+/**
+ * Company policy for international invoices (Settings → Invoicing). The default is the
+ * strict GST-export treatment; an administrator may relax individual checks when the
+ * business (on its accountant's advice) issues simple foreign invoices with no Indian
+ * tax. Relaxing a check never removes it from GST invoices.
+ */
+export interface TaxPolicy {
+  /** Every international line needs an export/foreign tax rule (else: no tax, out of scope). */
+  readonly internationalTaxRuleRequired: boolean;
+  /** Record why the supply qualifies as an export. */
+  readonly exportEligibilityRequired: boolean;
+  /** Zero-tax exports need an approved LUT/bond and a printed declaration. */
+  readonly lutRequired: boolean;
+  /** Foreign-currency invoices under a GST registration need a statutory (INR) rate. */
+  readonly statutoryRateRequired: boolean;
+}
+export const STRICT_TAX_POLICY: TaxPolicy = {
+  internationalTaxRuleRequired: true,
+  exportEligibilityRequired: true,
+  lutRequired: true,
+  statutoryRateRequired: true,
+};
+
 export interface TaxContextInput {
+  /** Defaults to STRICT_TAX_POLICY. */
+  readonly policy?: TaxPolicy;
   /** The tax point: the invoice (issue) date, YYYY-MM-DD. */
   readonly taxDate: string | null;
   readonly mode: InvoiceMode | null;
@@ -111,6 +136,7 @@ export function resolveTaxContext(input: TaxContextInput): TaxContextResult {
   const issue = (path: string, code: string, message: string) =>
     issues.push({ path, code, message });
   const { mode, taxDate, registration: reg } = input;
+  const policy = input.policy ?? STRICT_TAX_POLICY;
 
   if (mode === null) issue('mode', 'required', 'Choose GST, non-GST or international');
   if (taxDate === null)
@@ -141,7 +167,8 @@ export function resolveTaxContext(input: TaxContextInput): TaxContextResult {
     const p = l.profile;
     const path = `lines.${String(i)}.taxProfileId`;
     if (p === null) {
-      issue(path, 'required', 'Choose an approved tax treatment for this line');
+      if (mode !== 'INTERNATIONAL' || policy.internationalTaxRuleRequired)
+        issue(path, 'required', 'Choose an approved tax treatment for this line');
       return null;
     }
     if (p.status !== 'APPROVED') {
@@ -235,7 +262,10 @@ export function resolveTaxContext(input: TaxContextInput): TaxContextResult {
         'domestic_recipient',
         'The client is in India: an export needs a recipient outside India',
       );
-    if (input.exportEligibility === null || Object.keys(input.exportEligibility).length === 0)
+    if (
+      policy.exportEligibilityRequired &&
+      (input.exportEligibility === null || Object.keys(input.exportEligibility).length === 0)
+    )
       issue(
         'exportEligibility',
         'required',
@@ -269,7 +299,7 @@ export function resolveTaxContext(input: TaxContextInput): TaxContextResult {
         'mixed_export_treatment',
         'Do not mix LUT (no tax) and IGST-paid export lines on one invoice',
       );
-    if (lut) {
+    if (lut && policy.lutRequired) {
       const auth = input.exportAuthorization;
       if (reg !== null && reg.jurisdiction !== 'IN_GST')
         issue('registrationId', 'not_gst', 'Exports under LUT need a GST registration');
@@ -340,7 +370,9 @@ export function resolveTaxContext(input: TaxContextInput): TaxContextResult {
       'statutoryRateId',
       input.statutoryRate,
       'STATUTORY',
-      foreign && reg?.jurisdiction === 'IN_GST',
+      foreign &&
+        reg?.jurisdiction === 'IN_GST' &&
+        (policy.statutoryRateRequired || mode !== 'INTERNATIONAL'),
     );
   }
 

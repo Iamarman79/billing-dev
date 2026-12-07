@@ -12,6 +12,8 @@ import {
   type ProfileFacts,
   type RateFacts,
   type RegistrationFacts,
+  STRICT_TAX_POLICY,
+  type TaxPolicy,
   resolveTaxContext,
 } from '@billing/tax-engine';
 import {
@@ -62,6 +64,7 @@ interface ClientRow {
 /** Everything the draft refers to, loaded once per save/read. */
 interface Context {
   baseCurrency: string;
+  policy: TaxPolicy;
   companyVersionId: string | null;
   currency: { code: string; minorUnits: number; enabled: boolean } | null;
   client: ClientRow | null;
@@ -82,11 +85,16 @@ const DATE = (col: string) => `${col}::text AS ${col.split('.').pop() ?? col}`;
 
 export function createInvoiceRepository(pool: pg.Pool) {
   async function loadContext(c: Db, d: Draft): Promise<Context> {
-    const settings = await c.query<{ base_currency: string; current_version_id: string | null }>(
-      'SELECT base_currency, current_version_id FROM billing.company_settings',
+    const settings = await c.query<{
+      base_currency: string;
+      current_version_id: string | null;
+      international_policy: Partial<TaxPolicy> | null;
+    }>(
+      'SELECT base_currency, current_version_id, international_policy FROM billing.company_settings',
     );
     const ctx: Context = {
       baseCurrency: settings.rows[0]?.base_currency ?? 'INR',
+      policy: { ...STRICT_TAX_POLICY, ...(settings.rows[0]?.international_policy ?? {}) },
       companyVersionId: settings.rows[0]?.current_version_id ?? null,
       currency: null,
       client: null,
@@ -446,6 +454,7 @@ export function createInvoiceRepository(pool: pg.Pool) {
     }
 
     const tax = resolveTaxContext({
+      policy: ctx.policy,
       taxDate: d.issueDate ?? null,
       mode: d.mode ?? null,
       currency: d.currency ?? null,
@@ -1184,7 +1193,7 @@ export function createInvoiceRepository(pool: pg.Pool) {
            LEFT JOIN billing.currencies cur ON cur.code = i.currency
            LEFT JOIN billing.document_numbers dn ON dn.invoice_id = i.id
            LEFT JOIN billing.invoice_balances bl ON bl.invoice_id = i.id
-          WHERE ($1::text IS NULL OR i.state = $1)
+          WHERE (($1::text IS NULL AND i.state <> 'DISCARDED') OR i.state = $1)
             AND ($2::uuid IS NULL OR i.client_id = $2)
             AND ($3::text IS NULL OR (to_char(i.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US'), i.id::text) < ($3, $4))
           ORDER BY i.created_at DESC, i.id DESC

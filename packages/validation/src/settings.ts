@@ -318,11 +318,11 @@ export const BrandingInput = z
       .trim()
       .toLowerCase()
       .regex(/^#[0-9a-f]{6}$/, 'Use a colour like #1d4ed8'),
-    /** data:image/png;base64,… or data:image/jpeg;base64,…; null removes the logo. */
+    /** data:image/svg+xml;base64,… (a static SVG); null removes the logo. */
     logoDataUrl: z
       .string()
       .max(360_000, 'The logo must be 256 KB or smaller')
-      .regex(/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/, 'Upload a PNG or JPEG image')
+      .regex(/^data:image\/svg\+xml;base64,[A-Za-z0-9+/]+={0,2}$/, 'Upload a static SVG logo')
       .nullable(),
     footerText: z.string().trim().max(500).optional(),
     showSacHsn: z.boolean(),
@@ -351,3 +351,69 @@ export const TemplatePreview = z
     id: 'TemplatePreview',
     description: 'Self-contained HTML of a sample invoice.',
   });
+
+/** International invoicing checks (Settings → Invoicing); strict by default. */
+export const InvoicingPolicy = z
+  .strictObject({
+    internationalTaxRuleRequired: z.boolean(),
+    exportEligibilityRequired: z.boolean(),
+    lutRequired: z.boolean(),
+    statutoryRateRequired: z.boolean(),
+  })
+  .register(contracts, { id: 'InvoicingPolicy' });
+
+/**
+ * Settings → Tax rules (owner decision 2026-12-07): administrators add simple rules for
+ * invoices outside GST. EXEMPT_NON_GST for non-GST invoices, EXEMPT_INTERNATIONAL (out
+ * of scope) and FOREIGN_VAT (one VAT/sales-tax rate) for international invoices. GST
+ * rules stay as seeded. A rule is approved on creation and can only be retired after.
+ */
+export const TAX_RULE_KINDS = ['EXEMPT_NON_GST', 'EXEMPT_INTERNATIONAL', 'FOREIGN_VAT'] as const;
+
+export const TaxRuleInput = z
+  .strictObject({
+    kind: z.enum(TAX_RULE_KINDS),
+    /** Becomes the rule key shown on invoices, e.g. "UK VAT 20" → UK-VAT-20. */
+    name: z
+      .string()
+      .trim()
+      .min(2)
+      .max(60)
+      .regex(/^[A-Za-z0-9][A-Za-z0-9 _.-]*$/, 'Use letters, numbers, spaces, dots and dashes'),
+    /** Percent, required for FOREIGN_VAT only. */
+    rate: z
+      .string()
+      .regex(/^\d{1,3}(\.\d{1,4})?$/, 'Enter a percentage, e.g. 20 or 7.5')
+      .optional(),
+    effectiveFrom: isoDate,
+    /** Why this rule applies (kept with the rule). */
+    reason: text(500),
+  })
+  .superRefine((v, ctx) => {
+    if (v.kind === 'FOREIGN_VAT') {
+      if (v.rate === undefined)
+        ctx.addIssue({ code: 'custom', path: ['rate'], message: 'Enter the VAT rate' });
+      else if (Number(v.rate) <= 0 || Number(v.rate) > 100)
+        ctx.addIssue({ code: 'custom', path: ['rate'], message: 'Between 0 and 100' });
+    } else if (v.rate !== undefined)
+      ctx.addIssue({ code: 'custom', path: ['rate'], message: 'Exempt rules charge no tax' });
+  })
+  .register(contracts, { id: 'TaxRuleInput' });
+
+export const TaxRule = z
+  .strictObject({
+    id: z.uuid(),
+    key: z.string(),
+    version: z.int(),
+    jurisdiction: z.enum(['IN_GST', 'NON_GST', 'FOREIGN']),
+    treatment: z.string(),
+    /** e.g. "CGST 9% + SGST 9%", "FOREIGN_VAT 20%" or "No tax". */
+    summary: z.string(),
+    status: z.enum(['DRAFT', 'APPROVED', 'RETIRED']),
+    effectiveFrom: isoDate,
+    effectiveTo: isoDate.nullable(),
+    reason: z.string(),
+    /** Only rules added here can be retired here; seeded GST rules are read-only. */
+    editable: z.boolean(),
+  })
+  .register(contracts, { id: 'TaxRule' });

@@ -10,6 +10,7 @@ step "quality: production build";            pnpm build
 step "quality: public bundle guard";         pnpm check:bundle
 step "integration: PostgreSQL 17";           pnpm test:integration
 step "e2e: browser tests (dev build)";       pnpm test:e2e
+step "e2e: browser tests (v1 scope)";      pnpm test:e2e:v1
 step "e2e: production build + security headers"; pnpm test:e2e:prod
 step "secrets: gitleaks";                    pnpm scan:secrets
 step "dependencies: audit";                  pnpm audit --prod --audit-level high

@@ -24,6 +24,8 @@ import { TextareaField } from '../../components/ui/textarea-field.js';
 import { ApiRequestError } from '../../lib/api.js';
 import { describeError } from '../../lib/errors.js';
 import { useApi } from '../../lib/use-api.js';
+import { hasPermission } from '../../app/permissions.js';
+import { useSession } from '../../app/session.js';
 import { useCurrencies } from '../clients/client-form.js';
 import {
   type Invoice,
@@ -263,6 +265,8 @@ export function InvoiceEditorPage() {
 
 function Editor(props: { initial: Invoice }) {
   const call = useApi();
+  const { session } = useSession();
+  const can = (p: string) => hasPermission(session, p);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const location = useLocation();
@@ -462,7 +466,7 @@ function Editor(props: { initial: Invoice }) {
             pending={submitting}
             disabled={saveState !== 'saved' || server.issues.length > 0}
           >
-            Submit for approval
+            {can('document.approveown') ? 'Approve invoice' : 'Submit for approval'}
           </Button>
         }
       />

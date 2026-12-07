@@ -140,6 +140,7 @@ export function registerInvoiceRoutes(
   const actorOf = (res: Response) => ({
     userId: principalOf(res).userId,
     requestId: requestIdOf(res),
+    selfApprove: principalOf(res).permissions.has('document.approveown'),
   });
   router.post('/invoices/:id/submit', requirePermission('invoice.submit'), async (req, res) => {
     const { id } = parseRequest(IdParams, 'params', req.params);
@@ -172,11 +173,18 @@ export function registerInvoiceRoutes(
     await lifecycle.issue(id, body.expectedRevision, key, actorOf(res));
     send(res, InvoiceDraft, await repo.get(id));
   });
-  router.post('/invoices/:id/cancel', requirePermission('invoice.issue'), async (req, res) => {
+  router.post('/invoices/:id/cancel', requirePermission('invoice.cancel'), async (req, res) => {
     const { id } = parseRequest(IdParams, 'params', req.params);
     const key = idempotencyKeyOf(req);
     const body = parseRequest(InvoiceReasonAction, 'body', req.body);
     await lifecycle.cancel(id, body.expectedRevision, body.reason, key, actorOf(res));
+    send(res, InvoiceDraft, await repo.get(id));
+  });
+
+  router.post('/invoices/:id/discard', requirePermission('invoice.discard'), async (req, res) => {
+    const { id } = parseRequest(IdParams, 'params', req.params);
+    const body = parseRequest(InvoiceReasonAction, 'body', req.body);
+    await lifecycle.discard(id, body.expectedRevision, body.reason, actorOf(res));
     send(res, InvoiceDraft, await repo.get(id));
   });
 

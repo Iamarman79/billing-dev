@@ -5,6 +5,12 @@ import {
   QuotesPage,
 } from '../pages/quotes/quotes-page.js';
 import {
+  EditRecurringPage,
+  NewRecurringPage,
+  RecurringDetailPage,
+  RecurringPage,
+} from '../pages/recurring/recurring-page.js';
+import {
   CreditNoteDetailPage,
   CreditNotesPage,
   NewCreditNotePage,
@@ -33,6 +39,7 @@ import { TemplateSettingsPage } from '../pages/settings/template-settings-page.j
 import { InvitePage } from '../pages/invite-page.js';
 import { MfaPage } from '../pages/mfa-page.js';
 import { RecoverPage } from '../pages/recover-page.js';
+import { ReportsPage } from '../pages/reports/reports-page.js';
 import { TeamPage } from '../pages/team-page.js';
 import { ForbiddenPage, NotFoundPage } from '../pages/forbidden-page.js';
 import { LoginPage, safeNext } from '../pages/login-page.js';
@@ -111,6 +118,11 @@ const REAL_SCREENS: Record<string, () => ReactNode> = {
   '/quotations/new': () => <NewQuotePage />,
   '/quotations/:quoteId': () => <QuoteDetailPage />,
   '/quotations/:quoteId/edit': () => <EditQuotePage />,
+  '/reports': () => <ReportsPage />,
+  '/recurring': () => <RecurringPage />,
+  '/recurring/new': () => <NewRecurringPage />,
+  '/recurring/:scheduleId': () => <RecurringDetailPage />,
+  '/recurring/:scheduleId/edit': () => <EditRecurringPage />,
   '/credit-notes': () => <CreditNotesPage />,
   '/credit-notes/new': () => <NewCreditNotePage />,
   '/credit-notes/:creditNoteId': () => <CreditNoteDetailPage />,

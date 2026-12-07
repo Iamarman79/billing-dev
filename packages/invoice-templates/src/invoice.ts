@@ -12,7 +12,7 @@ import { createRequire } from 'node:module';
  * the exact template version they were rendered with (BSD-006 §06 template_versions).
  */
 export const TEMPLATE_KEY = 'standard-a4';
-export const TEMPLATE_VERSION = 2; // v2: customizable branding (accent, logo, footer, sections)
+export const TEMPLATE_VERSION = 3; // v3: card layout matching the company's existing invoice design
 
 /** The snapshot payload fields this template prints (schemaVersion 1, IMP-17). */
 export interface SnapshotPayload {
@@ -110,7 +110,7 @@ function money(amount: string | null, currency: string): string {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
       currency,
-      currencyDisplay: 'code',
+      currencyDisplay: 'narrowSymbol',
       minimumFractionDigits: amount.includes('.') ? (amount.split('.')[1]?.length ?? 0) : 0,
       maximumFractionDigits: 6,
     }).format(amount as Intl.StringNumericLiteral);
@@ -119,15 +119,6 @@ function money(amount: string | null, currency: string): string {
   }
 }
 const plain = (amount: string | null) => (amount === null ? '' : amount);
-
-function address(a: Readonly<Record<string, unknown>> | null): string {
-  if (a === null) return '';
-  return ['line1', 'line2', 'city', 'stateCode', 'postcode', 'country']
-    .map((k) => a[k])
-    .filter((v): v is string => typeof v === 'string' && v !== '')
-    .map((v) => esc(v))
-    .join(', ');
-}
 
 const DOC_TITLES: Record<string, string> = {
   TAX_INVOICE: 'Tax Invoice',
@@ -168,29 +159,51 @@ export function bundledFontCss(): string {
 }
 
 const CSS = `
-@page { size: A4; margin: 14mm 12mm 18mm 12mm; }
+@page { size: A4; margin: 0; }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
-body { font-family: 'Invoice Sans', sans-serif; font-size: 9pt; color: #111; line-height: 1.35; }
-h1 { font-size: 16pt; margin: 0 0 2mm; }
-.muted { color: #555; }
-.parties { display: flex; gap: 8mm; margin: 4mm 0; }
-.parties > div { flex: 1; }
-.label { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .04em; color: #555; margin-bottom: 1mm; }
-.meta { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; }
-.meta td { padding: .6mm 2mm .6mm 0; vertical-align: top; }
+body { font-family: 'Invoice Sans', sans-serif; font-size: 9pt; color: #1f2937; line-height: 1.4; background: #f8fafc; }
+.top { background: #f1f4f8; padding: 9mm 12mm 7mm; display: flex; justify-content: space-between; align-items: center; }
+
+.top img { max-height: 16mm; max-width: 60mm; object-fit: contain; }
+.wordmark { font-size: 17pt; font-weight: 700; color: #111827; }
+.wordmark span { color: var(--accent); }
+.page { padding: 7mm 12mm 6mm; }
+.titlebar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5mm; }
+h1 { font-size: 22pt; margin: 0; color: #111827; }
+.pill { background: var(--accent); color: #fff; font-weight: 700; border-radius: 5mm; padding: 1.6mm 5mm; font-size: 10pt; }
+.bar { display: flex; justify-content: space-between; background: #eef1f5; border-radius: 6mm; padding: 3mm 6mm; font-weight: 700; font-size: 10pt; margin-bottom: 4mm; }
+.cards { display: flex; gap: 4mm; margin-bottom: 4mm; }
+.card { flex: 1; background: #eef1f5; border-radius: 4mm; padding: 4mm 6mm; break-inside: avoid; }
+.label { font-size: 8pt; color: #6b7280; margin-bottom: 1mm; }
+.name { font-size: 11pt; font-weight: 700; color: #111827; margin-bottom: .5mm; }
+.project { background: #eaf3fe; border: .2mm solid #d6e6fb; border-radius: 4mm; padding: 4mm 6mm; margin-bottom: 4mm; break-inside: avoid; }
+.project .label { text-transform: uppercase; letter-spacing: .04em; }
+.project .title { font-size: 13pt; font-weight: 700; color: #111827; }
+.muted { color: #6b7280; }
+.small { font-size: 8pt; }
+.linebox { border: .2mm solid #e5e7eb; border-radius: 4mm; overflow: hidden; background: #fff; }
 table.lines { width: 100%; border-collapse: collapse; }
 table.lines thead { display: table-header-group; }
-table.lines th { text-align: left; font-weight: 700; border-bottom: .4mm solid #111; padding: 1.5mm 1mm; font-size: 8pt; }
-table.lines td { border-bottom: .2mm solid #ccc; padding: 1.2mm 1mm; vertical-align: top; }
+table.lines th { text-align: left; font-weight: 700; background: #eef1f5; padding: 3mm 4mm; font-size: 9pt; }
+table.lines th.num { text-align: right; }
+table.lines th.c { text-align: center; }
+table.lines td { padding: 3mm 4mm; vertical-align: top; }
 table.lines tr { break-inside: avoid; }
+.item { font-weight: 700; color: #111827; }
 .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.c { text-align: center; }
 .desc { word-break: break-word; }
-.summary { display: flex; justify-content: space-between; gap: 8mm; margin-top: 4mm; break-inside: avoid; }
-.totals { border-collapse: collapse; min-width: 70mm; }
-.totals td { padding: .8mm 1mm; }
-.totals tr.grand td { border-top: .4mm solid #111; font-weight: 700; font-size: 11pt; }
-.block { margin-top: 4mm; break-inside: avoid; }
+.summary { display: flex; justify-content: flex-end; margin-top: 5mm; break-inside: avoid; }
+.totals { border-collapse: collapse; min-width: 85mm; font-size: 10pt; }
+.totals td { padding: 2.4mm 4mm; border-bottom: .2mm solid #e5e7eb; }
+.totals tr.grand td { font-weight: 700; font-size: 11pt; }
+.block { margin-top: 5mm; break-inside: avoid; }
+.pay { display: inline-block; min-width: 95mm; background: #f4f6fa; border: .2mm solid #e5e7eb; border-radius: 4mm; padding: 4mm 6mm; }
+.pay h3 { margin: 0 0 2mm; font-size: 10pt; }
+.pay td { padding: .7mm 8mm .7mm 0; }
+.footer { margin-top: 8mm; background: #f1f4f8; padding: 6mm 12mm; display: flex; gap: 10mm; align-items: center; break-inside: avoid; }
+.footer-text { color: #6b7280; font-size: 8pt; }
 .watermark { position: fixed; top: 40%; left: 0; right: 0; text-align: center; font-size: 60pt; color: rgba(200,0,0,.12); transform: rotate(-30deg); }
 `;
 
@@ -297,7 +310,7 @@ export function templateManifest(): {
 export interface Branding {
   /** #rrggbb */
   readonly accentColor: string;
-  /** data:image/png|jpeg;base64,… (never a URL) */
+  /** data:image/svg+xml;base64,… validated as static by the API; older versions may hold png/jpeg. Never a URL. */
   readonly logoDataUrl: string | null;
   readonly footerText: string | null;
   readonly showSacHsn: boolean;
@@ -315,7 +328,7 @@ export const DEFAULT_BRANDING: Branding = {
 };
 
 const SAFE_COLOR = /^#[0-9a-f]{6}$/;
-const SAFE_LOGO = /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/;
+const SAFE_LOGO = /^data:image\/(svg\+xml|png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/;
 
 export interface RenderOptions {
   /** Output of bundledFontCss(), injected once per render. */
@@ -330,28 +343,60 @@ export interface RenderOptions {
   readonly branding?: Branding;
 }
 
+/** Printed names of tax codes (foreign codes read naturally on the invoice). */
+const TAX_NAMES: Record<string, string> = { FOREIGN_VAT: 'VAT', FOREIGN_OTHER: 'Tax' };
+const taxName = (code: string) => TAX_NAMES[code] ?? code;
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** 2026-06-22 → "22 Jun, 2026" (no time zone involved). */
+function longDate(iso: string | null): string {
+  if (iso === null) return '';
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (m === null) return iso;
+  return `${String(Number(m[3]))} ${MONTHS[Number(m[2]) - 1] ?? ''}, ${m[1] ?? ''}`;
+}
+
+/** Address one part per line, as on the company's existing invoices. */
+function addressLines(a: Readonly<Record<string, unknown>> | null): string {
+  if (a === null) return '';
+  const v = (k: string) => (typeof a[k] === 'string' && a[k] !== '' ? a[k] : null);
+  const last = [v('city'), v('postcode')].filter((x) => x !== null).join(' – ');
+  return [
+    v('line1'),
+    v('line2'),
+    last === '' ? null : last,
+    v('country') === 'IN' ? null : v('country'),
+  ]
+    .filter((x): x is string => x !== null)
+    .map((x) => `<div>${esc(x)}</div>`)
+    .join('');
+}
+
 export function renderInvoiceHtml(p: SnapshotPayload, options: RenderOptions): string {
   const brand = options.branding ?? DEFAULT_BRANDING;
   const cur = p.document.currency;
   const d = p.document;
   const title = DOC_TITLES[d.type ?? ''] ?? 'Invoice';
+  const zero = (v: string | null) => v === null || /^0(\.0+)?$/.test(v);
+  /** Non-GST and LUT invoices carry no tax: their tax columns and rows are left out. */
+  const hasTax =
+    !zero(p.totals.taxTotal) || p.lines.some((l) => l.taxes.length > 0 && !zero(l.taxTotal));
   const rows = p.lines
-    .map(
-      (l) => `<tr>
-<td class="num">${esc(l.position)}</td>
-<td class="desc">${esc(l.description)}${l.sacHsn === null || !brand.showSacHsn ? '' : `<div class="muted">SAC/HSN ${esc(l.sacHsn)}</div>`}</td>
-<td class="num">${esc(plain(l.quantity))}${l.unit === null ? '' : ` <span class="muted">${esc(l.unit.toLowerCase())}</span>`}</td>
-<td class="num">${esc(plain(l.unitPrice))}</td>
-<td class="num">${esc(plain(l.taxable))}</td>
-<td class="num">${l.taxes.map((t) => `${esc(t.code)} ${esc(t.rate)}%: ${esc(t.amount)}`).join('<br>')}</td>
-<td class="num">${esc(plain(l.lineTotal))}</td>
-</tr>`,
-    )
+    .map((l) => {
+      const [head = '', ...rest] = l.description.split('\n');
+      const sub = rest.join('\n').trim();
+      return `<tr>
+<td class="desc"><div class="item">${esc(head)}</div>${sub === '' ? '' : `<div class="muted">${esc(sub)}</div>`}${l.sacHsn === null || !brand.showSacHsn ? '' : `<div class="muted small">SAC/HSN ${esc(l.sacHsn)}</div>`}</td>
+<td class="c">${esc(plain(l.quantity))}${l.unit === null ? '' : ` <span class="muted small">${esc(l.unit.toLowerCase())}</span>`}</td>
+<td class="num">${esc(money(l.unitPrice, cur))}</td>
+${hasTax ? `<td class="num">${l.taxes.map((t) => `${esc(taxName(t.code))} ${esc(t.rate)}%: ${esc(money(t.amount, cur))}`).join('<br>')}</td>` : ''}
+<td class="num">${esc(money(l.lineTotal, cur))}</td>
+</tr>`;
+    })
     .join('\n');
   const t = p.totals;
   const totalRow = (label: string, value: string, show = true) =>
     show ? `<tr><td>${esc(label)}</td><td class="num">${esc(money(value, cur))}</td></tr>` : '';
-  const zero = (v: string) => /^0(\.0+)?$/.test(v);
   // Defence in depth: only a hex colour and an inline PNG/JPEG ever reach the page.
   const accent = SAFE_COLOR.test(brand.accentColor)
     ? brand.accentColor
@@ -359,73 +404,80 @@ export function renderInvoiceHtml(p: SnapshotPayload, options: RenderOptions): s
   const logo =
     brand.logoDataUrl !== null && SAFE_LOGO.test(brand.logoDataUrl) ? brand.logoDataUrl : null;
   const bank = brand.showBank ? p.bank : null;
+  const supplierName = p.supplier.displayName ?? p.supplier.legalName ?? '';
+  const mark =
+    logo === null
+      ? `<div class="wordmark">${esc(supplierName)}</div>`
+      : `<img src="${logo}" alt="Company logo">`;
+  const compliance = [
+    d.placeOfSupply === null
+      ? null
+      : `Place of supply: ${esc(d.placeOfSupply === 'OUTSIDE_INDIA' ? 'Outside India' : d.placeOfSupply)}`,
+    d.reverseCharge ? '<strong>Tax payable on reverse charge: Yes</strong>' : null,
+    options.einvoice === undefined || options.einvoice === null
+      ? null
+      : `IRN ${esc(options.einvoice.irn)} · Ack. no. ${esc(options.einvoice.acknowledgementNo)}`,
+  ].filter((x) => x !== null);
+  const bankRow = (label: string, value: string | null) =>
+    value === null ? '' : `<tr><td class="muted">${esc(label)}</td><td>${esc(value)}</td></tr>`;
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>${esc(d.number)}</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:">
 <style>${options.fontCss}
 ${CSS}
-:root { --accent: ${accent}; }
-h1 { color: var(--accent); }
-table.lines th { border-bottom-color: var(--accent); }
-.totals tr.grand td { border-top-color: var(--accent); }
-.brand { display: flex; justify-content: space-between; align-items: flex-start; gap: 6mm; }
-.brand img { max-height: 18mm; max-width: 60mm; object-fit: contain; }
-.footer-text { margin-top: 6mm; padding-top: 2mm; border-top: .2mm solid #ccc; color: #555; font-size: 8pt; }</style></head>
+:root { --accent: ${accent}; }</style></head>
 <body>
 ${options.watermark === undefined ? '' : `<div class="watermark">${esc(options.watermark)}</div>`}
-<header>
-<div class="brand"><h1>${esc(title)}</h1>${logo === null ? '' : `<img src="${logo}" alt="Company logo">`}</div>
-<table class="meta"><tr>
-<td><div class="label">Invoice number</div><strong>${esc(d.number)}</strong></td>
-<td><div class="label">Invoice date</div>${esc(d.issueDate)}</td>
-<td><div class="label">Due date</div>${esc(d.dueDate)}</td>
-<td><div class="label">Place of supply</div>${esc(d.placeOfSupply === 'OUTSIDE_INDIA' ? 'Outside India' : d.placeOfSupply)}</td>
-</tr></table>
-${d.reverseCharge ? '<p><strong>Tax payable on reverse charge: Yes</strong></p>' : ''}
-${options.einvoice === undefined || options.einvoice === null ? '' : `<p class="muted">IRN ${esc(options.einvoice.irn)} · Ack. no. ${esc(options.einvoice.acknowledgementNo)}</p>`}
-</header>
-<section class="parties">
-<div><div class="label">From</div><strong>${esc(p.supplier.legalName)}</strong>
-${p.supplier.displayName === null ? '' : `<div>${esc(p.supplier.displayName)}</div>`}
-<div>${address(p.supplier.address)}</div>
-${p.supplier.gstin === null ? '' : `<div>GSTIN ${esc(p.supplier.gstin)}</div>`}
-<div class="muted">${[p.supplier.email, p.supplier.phone, p.supplier.website]
-    .filter((v) => v !== null)
-    .map(esc)
-    .join(' · ')}</div></div>
-<div><div class="label">Bill to</div><strong>${esc(p.recipient.legalName ?? p.recipient.name)}</strong>
-<div>${address(p.recipient.billingAddress)}</div>
+<header class="top">${mark}</header>
+<main class="page">
+<div class="titlebar"><h1>${esc(title)}</h1>${d.dueDate === null ? '' : `<span class="pill">Due ${esc(longDate(d.dueDate))}</span>`}</div>
+<div class="bar"><span>Invoice #${esc(d.number)}</span><span>Invoice Date ${esc(longDate(d.issueDate))}</span></div>
+${compliance.length === 0 ? '' : `<p class="muted small">${compliance.join(' · ')}</p>`}
+<section class="cards">
+<div class="card"><div class="label">Bill To</div><div class="name">${esc(p.recipient.legalName ?? p.recipient.name)}</div>
+${addressLines(p.recipient.billingAddress)}
 ${p.recipient.taxId === null ? '' : `<div>Tax ID ${esc(p.recipient.taxId)}</div>`}
-${p.recipient.contact === null ? '' : `<div class="muted">Attn: ${esc(p.recipient.contact.name)}${p.recipient.contact.email === null ? '' : ` · ${esc(p.recipient.contact.email)}`}</div>`}</div>
+${p.recipient.contact === null ? '' : `<div class="muted small">Attn: ${esc(p.recipient.contact.name)}${p.recipient.contact.email === null ? '' : ` · ${esc(p.recipient.contact.email)}`}</div>`}</div>
+<div class="card"><div class="label">From</div><div class="name">${esc(supplierName)}</div>
+${p.supplier.displayName !== null && p.supplier.legalName !== null && p.supplier.legalName !== p.supplier.displayName ? `<div class="small">${esc(p.supplier.legalName)}</div>` : ''}
+${addressLines(p.supplier.address)}
+${p.supplier.gstin === null ? '' : `<div>GSTIN ${esc(p.supplier.gstin)}</div>`}</div>
 </section>
-${d.reference === null ? '' : `<p><span class="label">Reference</span> ${esc(d.reference)}</p>`}
-<table class="lines">
-<thead><tr><th class="num">#</th><th>Description</th><th class="num">Qty</th><th class="num">Rate (${esc(cur)})</th><th class="num">Taxable</th><th class="num">Tax</th><th class="num">Amount</th></tr></thead>
+${d.reference === null ? '' : `<section class="project"><div class="label">Project / Reference</div><div class="title">${esc(d.reference)}</div></section>`}
+<div class="linebox"><table class="lines">
+<thead><tr><th>Service</th><th class="c">Qty</th><th class="num">Rate</th>${hasTax ? '<th class="num">Tax</th>' : ''}<th class="num">Amount</th></tr></thead>
 <tbody>
 ${rows}
-</tbody></table>
-<section class="summary">
-<div>${p.taxBreakdown.length === 0 || !brand.showTaxSummary ? '' : `<div class="label">Tax summary</div>${p.taxBreakdown.map((b) => `<div>${esc(b.code)} @ ${esc(b.rate)}%: ${esc(money(b.amount, cur))}</div>`).join('')}`}</div>
-<table class="totals">
+</tbody></table></div>
+<section class="summary"><table class="totals">
 ${totalRow('Subtotal', t.gross)}
 ${totalRow('Discounts', t.lineDiscount, !zero(t.lineDiscount))}
 ${totalRow('Invoice discount', t.documentDiscount, !zero(t.documentDiscount))}
-${totalRow('Taxable value', t.taxable)}
-${totalRow('Tax', t.taxTotal)}
+${totalRow('Taxable value', t.taxable, hasTax)}
+${hasTax && brand.showTaxSummary ? p.taxBreakdown.map((b) => totalRow(`${taxName(b.code)} @ ${b.rate}%`, b.amount)).join('\n') : totalRow('Tax', t.taxTotal, hasTax)}
 ${totalRow('Rounding', t.rounding, !zero(t.rounding))}
 <tr class="grand"><td>Total</td><td class="num">${esc(money(t.total, cur))}</td></tr>
-</table>
-</section>
+</table></section>
 ${
   bank === null
     ? ''
-    : `<section class="block"><div class="label">Payment details</div>
-<div>${esc(bank.holder)} · ${esc(bank.bankName)}</div>
-<div>Account ${esc(options.accountNumber ?? bank.maskedAccount)}${bank.ifsc === null ? '' : ` · IFSC ${esc(bank.ifsc)}`}${bank.swift === null ? '' : ` · SWIFT ${esc(bank.swift)}`}</div></section>`
+    : `<section class="block"><div class="pay"><h3>Payment details</h3><table>
+${bankRow('Bank Name', bank.bankName)}
+${bankRow('IFSC Code', bank.ifsc)}
+${bankRow('SWIFT Code', bank.swift)}
+${bankRow('Account No.', options.accountNumber ?? bank.maskedAccount)}
+${bankRow('Acc Holder Name', bank.holder)}
+</table></div></section>`
 }
 ${d.declaration === null ? '' : `<section class="block"><div class="label">Declaration</div><div>${esc(d.declaration)}</div></section>`}
 ${d.notes === null ? '' : `<section class="block"><div class="label">Notes</div><div>${esc(d.notes)}</div></section>`}
-${brand.footerText === null || brand.footerText === '' ? '' : `<div class="footer-text">${esc(brand.footerText)}</div>`}
+</main>
+<footer class="footer"><strong>${esc(supplierName)}</strong>
+${[p.supplier.phone, p.supplier.email, p.supplier.website]
+  .filter((v) => v !== null)
+  .map((v) => `<span>${esc(v)}</span>`)
+  .join('\n')}
+${brand.footerText === null || brand.footerText === '' ? '' : `<span class="footer-text">${esc(brand.footerText)}</span>`}</footer>
 </body></html>`;
 }
 

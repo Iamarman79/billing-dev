@@ -59,6 +59,8 @@ const IdParams = z.strictObject({ id: z.uuid() });
 interface Actor {
   userId: string;
   requestId: string;
+  /** Administrators may approve credit notes they prepared (owner decision 2026-12-07). */
+  selfApprove?: boolean;
 }
 type LineInput = z.output<typeof CreditNoteInput>['lines'][number];
 interface OriginalLine extends CreditableLine {
@@ -603,10 +605,9 @@ export function createCreditService(pool: pg.Pool) {
         if (note.state !== 'DRAFT')
           throw fieldError('body', 'not_draft', 'Only a draft credit note can be approved');
         assertRevision(note.revision, input.expectedRevision);
-        if (note.created_by === actor.userId)
+        if (note.created_by === actor.userId && actor.selfApprove !== true)
           throw new ApiError('FORBIDDEN', {
-            message:
-              'You prepared this credit note, so another Finance or Administrator user must approve it.',
+            message: 'You prepared this credit note, so an administrator must approve it.',
           });
         await c.query(
           `UPDATE billing.credit_notes SET state = 'APPROVED', approved_by = $2, approved_revision = revision,
@@ -808,6 +809,7 @@ export function registerCreditRoutes(
   const actorOf = (res: Response) => ({
     userId: principalOf(res).userId,
     requestId: requestIdOf(res),
+    selfApprove: principalOf(res).permissions.has('document.approveown'),
   });
   const send = (res: Response, data: z.input<typeof CreditNote>, status = 200) => {
     sendContract(

@@ -87,8 +87,8 @@ function TemplateForm(props: { initial: z.infer<typeof Branding> }) {
   const onLogo = (file: File | undefined) => {
     setLogoError(null);
     if (file === undefined) return;
-    if (file.type !== 'image/png' && file.type !== 'image/jpeg') {
-      setLogoError('Choose a PNG or JPEG image.');
+    if (file.type !== 'image/svg+xml') {
+      setLogoError('Choose an SVG file. PNG and JPEG are not accepted.');
       return;
     }
     if (file.size > LOGO_MAX_BYTES) {
@@ -157,12 +157,12 @@ function TemplateForm(props: { initial: z.infer<typeof Branding> }) {
           </div>
           <div className="flex flex-col gap-1">
             <label htmlFor="logo" className="text-label font-medium">
-              Logo (PNG or JPEG, up to 256 KB)
+              Logo (static SVG, up to 256 KB)
             </label>
             <input
               id="logo"
               type="file"
-              accept="image/png,image/jpeg"
+              accept="image/svg+xml,.svg"
               aria-describedby={logoMessage === undefined ? undefined : 'logo-error'}
               className="w-full min-w-0 max-w-full text-body"
               onChange={(e) => {

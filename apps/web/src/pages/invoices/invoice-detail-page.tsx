@@ -20,7 +20,7 @@ import { useAction } from '../../lib/use-action.js';
 import { useApi } from '../../lib/use-api.js';
 import { type Invoice, InvoiceView, StatusChips } from './invoice-shared.js';
 
-type Dialogs = 'issue' | 'reopen' | 'cancel' | null;
+type Dialogs = 'issue' | 'reopen' | 'cancel' | 'discard' | null;
 
 /** Polls while background work (IRP or PDF) is in progress. */
 export function useLiveInvoice(id: string) {
@@ -185,7 +185,7 @@ export function InvoiceDetailPage() {
                 Generate PDF again
               </Button>
             )}
-            {inv.state === 'ISSUED' && inv.registration === null && can('invoice.issue') && (
+            {inv.state === 'ISSUED' && inv.registration === null && can('invoice.cancel') && (
               <Button
                 variant="secondary"
                 onClick={() => {
@@ -196,6 +196,20 @@ export function InvoiceDetailPage() {
                 Cancel invoice
               </Button>
             )}
+            {(inv.state === 'DRAFT' ||
+              inv.state === 'PENDING_APPROVAL' ||
+              inv.state === 'APPROVED') &&
+              can('invoice.discard') && (
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    action.reset();
+                    setDialog('discard');
+                  }}
+                >
+                  Delete invoice
+                </Button>
+              )}
           </div>
         }
       />
@@ -288,6 +302,23 @@ export function InvoiceDetailPage() {
         onSubmit={(reason) => {
           run('Invoice cancelled.', () =>
             command('cancel', { expectedRevision: inv.revision, reason }, crypto.randomUUID()),
+          );
+        }}
+      />
+      <ReasonDialog
+        open={dialog === 'discard'}
+        title="Delete this invoice?"
+        description="It was never issued, so no invoice number is used. It disappears from the invoice list; its history is kept for the audit log."
+        button="Delete invoice"
+        destructive
+        pending={action.pending}
+        notice={action.errorNotice()}
+        onClose={() => {
+          setDialog(null);
+        }}
+        onSubmit={(reason) => {
+          run('Invoice deleted.', () =>
+            command('discard', { expectedRevision: inv.revision, reason }),
           );
         }}
       />

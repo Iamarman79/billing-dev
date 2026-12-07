@@ -27,12 +27,19 @@ describe('API config', () => {
       appEnv: 'local',
       corsOrigins: [],
       cursorSecret: cfg.cursorSecret,
+      recurringRunMinutes: 15,
       webAppUrl: 'http://127.0.0.1:5173',
       // Private document storage defaults to the git-ignored .local folder (IMP-19).
       objectStoreDir: path.resolve(process.cwd(), '../../.local/objects'),
     });
     expect(cfg.cursorSecret.length).toBeGreaterThanOrEqual(32);
     expect(loadApiConfig(PROD).objectStoreDir).toBeUndefined(); // explicit in production
+  });
+
+  it('reads the recurring-draft interval (0 turns the timer off) and rejects nonsense', () => {
+    expect(loadApiConfig({ RECURRING_RUN_MINUTES: '0' }).recurringRunMinutes).toBe(0);
+    expect(() => loadApiConfig({ RECURRING_RUN_MINUTES: '-5' })).toThrow(/RECURRING_RUN_MINUTES/);
+    expect(() => loadApiConfig({ RECURRING_RUN_MINUTES: '5000' })).toThrow(/RECURRING_RUN_MINUTES/);
   });
 
   it('prefers platform PORT over API_PORT and binds all interfaces in production', () => {

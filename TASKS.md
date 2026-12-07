@@ -83,13 +83,13 @@ authorization. IMP-05 is blocked on provider accounts for real CI runs and stagi
 
 ## Sprint 7: Automation, delivery & reporting (E07, gate G6)
 
-| Task   | Days | Title                                                      | Depends on         | Status  |
-| ------ | ---: | ---------------------------------------------------------- | ------------------ | ------- |
-| IMP-31 |    3 | M04c recurring schedules/occurrences                       | 18, 28             | Planned |
-| IMP-32 |    2 | S-13 schedule screens                                      | 04, 15, 31         | Planned |
-| IMP-33 |    3 | Email adapter, signed webhooks, reminders, suppression     | 18, 19, 23         | Planned |
-| IMP-34 |    4 | M05b reports, aging, CSV/XLSX exports                      | 21, 23, 26, 27     | Planned |
-| IMP-35 |    3 | S-14 reports UI, notifications, integrated a11y regression | 07, 23, 32, 33, 34 | Planned |
+| Task   | Days | Title                                                      | Depends on         | Status                |
+| ------ | ---: | ---------------------------------------------------------- | ------------------ | --------------------- |
+| IMP-31 |    3 | M04c recurring schedules/occurrences                       | 18, 28             | Implemented           |
+| IMP-32 |    2 | S-13 schedule screens                                      | 04, 15, 31         | Implemented           |
+| IMP-33 |    3 | Email adapter, signed webhooks, reminders, suppression     | 18, 19, 23         | Planned               |
+| IMP-34 |    4 | M05b reports, aging, CSV/XLSX exports                      | 21, 23, 26, 27     | Implemented           |
+| IMP-35 |    3 | S-14 reports UI, notifications, integrated a11y regression | 07, 23, 32, 33, 34 | Partially implemented |
 
 ## Sprint 8: Release validation & cutover (E08, gate G7)
 

@@ -10,6 +10,8 @@ import { createLogger } from '@billing/shared';
 import { MFA_REQUIRED_ROLES } from '@billing/validation';
 import { createApp } from './app.js';
 import { registerFileRoute } from './invoices/documents.js';
+import { createInvoiceRepository } from './invoices/repository.js';
+import { createRecurringService, startRecurringScheduler } from './recurring/recurring.js';
 import { registerApiRoutes } from './routes.js';
 import { loadApiConfig } from './config.js';
 import { createSupabaseIdentityProvider } from './identity/identity-provider.js';
@@ -145,6 +147,16 @@ const server = app.listen(config.port, config.host, () => {
   });
 });
 
+// Recurring drafts (IMP-31): generate due drafts on a timer. Safe with several instances.
+const stopRecurring =
+  pool === undefined || config.recurringRunMinutes === 0
+    ? () => undefined
+    : startRecurringScheduler(
+        createRecurringService(pool, createInvoiceRepository(pool)),
+        logger,
+        config.recurringRunMinutes * 60_000,
+      );
+
 server.on('error', (err) => {
   logger.error('api failed to start', { errorName: err.name, message: err.message });
   process.exit(1);
@@ -157,6 +169,7 @@ function shutdown(signal: NodeJS.Signals): void {
   if (shuttingDown) return;
   shuttingDown = true;
   logger.info('api shutting down', { signal });
+  stopRecurring();
   const timer = setTimeout(() => {
     logger.error('api shutdown timed out; forcing exit');
     process.exit(1);

@@ -6,6 +6,74 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed: logos are uploaded as static SVG (owner decision 2026-12-07)
+
+- Settings → Invoice template now accepts only a static SVG logo (no PNG/JPEG). The API
+  refuses SVGs with scripts, event handlers, animation, embedded HTML, external links or
+  entity declarations; the PDF shows the logo only through `<img>`.
+- Migration `20261215090000_m04d_svg_logo` widens `logo_mime`; earlier PNG/JPEG branding
+  versions still render. Needs migration review.
+
+### Added: exempt and VAT tax rules (owner decision 2026-12-07; awaiting tax review)
+
+- Settings → Tax → "Exempt and VAT tax rules": administrators add Exempt (non-GST),
+  Exempt (international, out of scope) and VAT/foreign-tax rules with one rate. Each is
+  approved on creation, audited (`settings.tax_rule_created/retired`) and can be retired;
+  a retired name can be reused as a new version. GST rules are not editable here.
+- The rules appear in the invoice editor's "Tax rule" list. The tax engine keeps them to
+  their mode: VAT only on international invoices, never on domestic non-GST ones.
+- Invoices print foreign VAT as "VAT @ 20%". API: `GET/POST /settings/tax-rules`,
+  `POST /settings/tax-rules/{id}/retire`. No migration.
+
+### Changed: administrator approval controls, M02c (owner decision 2026-12-07; awaiting review)
+
+- Only administrators approve invoices and credit notes (Finance loses `invoice.approve`).
+  An administrator's own invoice is approved on submit ("Approve invoice"), and they may
+  approve credit notes they prepared (`document.approveown`). Deviates from D03 #4
+  maker-checker for administrators; the database no longer refuses self-approved credits.
+- Only administrators cancel issued invoices (`invoice.cancel`; same 24-hour window, no
+  payments or credits) and delete never-issued ones (`invoice.discard`, new `DISCARDED`
+  state: kept with its history, hidden from the list, no number used).
+- Migration `20261214090000_m02c_admin_approval_controls`; tests updated to the new rules.
+
+### Changed: invoice template v3 in the company's existing invoice design (awaiting review)
+
+- Card layout matching the company's existing invoice: header band, invoice number and date
+  bar, Bill To / From cards, project/reference panel, service table with a bold title and
+  description (first line of a line's description is the title), totals, payment-details
+  card and footer with phone and email. Currency symbols (₹, $) instead of codes.
+- Invoices with no tax (non-GST, export under LUT) hide the tax column and tax rows; GST
+  invoices show each component (CGST/SGST/IGST) in the totals.
+- `TEMPLATE_VERSION` 2 → 3; already-issued PDFs keep the version they were rendered with.
+
+### Added: IMP-35 reports screen and v1 browser regression (awaiting review)
+
+- Management → Reports (scope v1): six reports with cutoff/period, client and currency
+  filters, per-currency totals, drill-down to invoices/clients and CSV/Excel downloads.
+- `pnpm test:e2e:v1`: axe and 320px reflow for every P1 screen, keyboard-only reports run,
+  and a role matrix over all screen families; added to local and GitHub CI.
+
+### Added: IMP-34 reports and exports (awaiting review)
+
+- Six as-of reports (aging, billed and collected, tax summary, client statement, sales by
+  service, currency and FX) at `/api/v1/reports/{type}`, computed from effective-dated
+  ledger entries for one cutoff; CSV/XLSX exports that equal the report, escape
+  spreadsheet formulas and are audited. No migration.
+
+### Added: IMP-31/32 recurring invoices (awaiting review)
+
+- Recurring schedules prepare one draft invoice per date (never issued automatically),
+  with pause/resume, month-end handling, missed runs held for review, retry and skip
+  (migration `20261213090000_m04c_recurring`). Screens under Sales → Recurring (scope v1).
+
+### Changed: international invoice checks are configurable
+
+- Settings → Tax and currencies → **International invoices**: administrators can relax,
+  one by one, the four export checks (tax rule on every line, export eligibility,
+  LUT/declaration for zero-tax exports, statutory exchange rate). Strict remains the
+  default; GST invoices are unaffected; every change is audited (migration
+  `20261212090000_m01c_invoicing_policy`).
+
 ### Added: IMP-28/29 quotations (awaiting review)
 
 - Quotations with revisions frozen on share, numbered from the quotation sequence,

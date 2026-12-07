@@ -88,3 +88,50 @@ export async function apiRequest<S extends z.ZodType>(
     );
   return body.data as z.output<S>;
 }
+
+/**
+ * POSTs to /api/v1 and returns the response as a file (report exports, IMP-34/35).
+ * Errors use the same envelope handling as apiRequest.
+ */
+export async function apiDownload(
+  path: string,
+  options: { body: unknown; token: string | null },
+): Promise<{ blob: Blob; filename: string }> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}/api/v1${path}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(options.token === null ? {} : { Authorization: `Bearer ${options.token}` }),
+      },
+      body: JSON.stringify(options.body),
+    });
+  } catch {
+    throw new ApiRequestError(
+      0,
+      'NETWORK_ERROR',
+      'Could not reach the server. Check your connection and try again.',
+    );
+  }
+  if (!res.ok) {
+    const json: unknown = await res.json().catch(() => undefined);
+    const envelope = ErrorEnvelope.safeParse(json);
+    if (envelope.success)
+      throw new ApiRequestError(
+        res.status,
+        envelope.data.error.code,
+        envelope.data.error.message,
+        envelope.data.error.fields,
+        envelope.data.requestId,
+      );
+    throw new ApiRequestError(
+      res.status,
+      'BAD_RESPONSE',
+      `The server returned an unexpected response (HTTP ${String(res.status)}).`,
+    );
+  }
+  const disposition = res.headers.get('Content-Disposition') ?? '';
+  const filename = /filename="([^"]+)"/.exec(disposition)?.[1] ?? 'report';
+  return { blob: await res.blob(), filename };
+}

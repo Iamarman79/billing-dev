@@ -13,8 +13,10 @@
     "test",
     "e2e",
     "e2e-prod",
+    "e2e-v1",
     "vite.config.ts",
     "playwright.config.ts",
-    "playwright.prod.config.ts"
+    "playwright.prod.config.ts",
+    "playwright.v1.config.ts"
   ]
 }

@@ -17,6 +17,7 @@ export const STATE_LABELS: Record<State, { label: string; tone: StatusTone }> = 
   STATUTORY_PENDING: { label: 'Registering with IRP', tone: 'attention' },
   ISSUED: { label: 'Issued', tone: 'success' },
   CANCELLED: { label: 'Cancelled', tone: 'error' },
+  DISCARDED: { label: 'Discarded', tone: 'neutral' },
 };
 const PDF_LABELS: Record<string, { label: string; tone: StatusTone }> = {
   NOT_REQUESTED: { label: 'PDF not requested', tone: 'neutral' },

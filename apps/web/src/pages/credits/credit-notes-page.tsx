@@ -321,7 +321,7 @@ export function CreditNoteDetailPage() {
     );
   const c = credit.data;
   const m = (v: string) => formatMoney(v, c.currency);
-  const mine = session?.user.id === c.createdBy.id;
+  const mine = session?.user.id === c.createdBy.id && !can('document.approveown');
   const command = async (path: string, key?: string) => {
     const res = await call(`/credit-notes/${c.id}/${path}`, {
       method: 'POST',
@@ -353,7 +353,9 @@ export function CreditNoteDetailPage() {
               <Button
                 disabled={mine}
                 title={
-                  mine ? 'You prepared this credit note; someone else must approve it.' : undefined
+                  mine
+                    ? 'You prepared this credit note; an administrator must approve it.'
+                    : undefined
                 }
                 pending={action.pending}
                 onClick={() => {

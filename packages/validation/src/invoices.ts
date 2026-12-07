@@ -16,6 +16,7 @@ export const INVOICE_STATES = [
   'STATUTORY_PENDING',
   'ISSUED',
   'CANCELLED',
+  'DISCARDED',
 ] as const;
 /** SRS-005 §05: 1–200 lines at submit (proposed); drafts are capped at the same size. */
 export const MAX_INVOICE_LINES = 200;

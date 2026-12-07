@@ -19,11 +19,16 @@ const FIXTURE_GRANTS: Record<Role, readonly string[]> = {
     'quotation.manage',
     'invoice.approve',
     'invoice.issue',
+    'invoice.cancel',
+    'invoice.discard',
+    'document.approveown',
     'payment.read',
     'payment.record',
     'payment.reverse',
     'credit.manage',
+    'recurring.manage',
     'report.read',
+    'report.export',
   ],
   FINANCE: [
     'client.read',
@@ -34,13 +39,14 @@ const FIXTURE_GRANTS: Record<Role, readonly string[]> = {
     'invoice.create',
     'invoice.submit',
     'quotation.manage',
-    'invoice.approve',
     'invoice.issue',
     'payment.read',
     'payment.record',
     'payment.reverse',
     'credit.manage',
+    'recurring.manage',
     'report.read',
+    'report.export',
   ],
   STAFF: [
     'client.read',
@@ -52,7 +58,7 @@ const FIXTURE_GRANTS: Record<Role, readonly string[]> = {
     'invoice.submit',
     'quotation.manage',
   ],
-  VIEWER: ['client.read', 'service.read', 'invoice.read'],
+  VIEWER: ['client.read', 'service.read', 'invoice.read', 'report.read'],
 };
 
 export function hasPermission(session: Session | null, permission: string): boolean {

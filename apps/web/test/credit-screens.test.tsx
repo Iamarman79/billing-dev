@@ -155,14 +155,19 @@ describe('New credit note (S-12)', () => {
 });
 
 describe('Credit note detail (S-12)', () => {
-  it('maker-checker: the preparer cannot approve', async () => {
+  it('only administrators approve, including credit notes they prepared (M02c)', async () => {
     mockApi(() => ok(credit({ createdBy: { id: ME, name: 'Me' } })));
     renderAt(`/credit-notes/${CN}`);
     expect(await screen.findByText('Waiting for approval')).toBeTruthy();
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Approve' }).disabled).toBe(true);
+    expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull();
+    cleanup();
+    renderAt(`/credit-notes/${CN}`, 'ADMIN');
+    expect(
+      (await screen.findByRole<HTMLButtonElement>('button', { name: 'Approve' })).disabled,
+    ).toBe(false);
   });
 
-  it('another approver approves; issuing asks for confirmation; unapplied credit is explained', async () => {
+  it('an administrator approves; issuing asks for confirmation; unapplied credit is explained', async () => {
     let state = credit();
     const calls = mockApi((path, method) => {
       if (path === `/credit-notes/${CN}/approve` && method === 'POST') {
@@ -181,7 +186,7 @@ describe('Credit note detail (S-12)', () => {
       }
       return ok(state);
     });
-    renderAt(`/credit-notes/${CN}`);
+    renderAt(`/credit-notes/${CN}`, 'ADMIN');
     await userEvent.click(await screen.findByRole('button', { name: 'Approve' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Issue credit note' }));
     const dialog = await screen.findByRole('dialog');

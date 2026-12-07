@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   OUTSIDE_INDIA,
+  STRICT_TAX_POLICY,
   type ProfileFacts,
   type RateFacts,
   type TaxContextInput,
@@ -309,5 +310,62 @@ describe('reverse charge', () => {
     expect(paths(domestic({ lines: [{ profile: rc }] }))).toEqual(['reverseCharge:required']);
     expect(paths(domestic({ lines: [{ profile: rc }], reverseCharge: true }))).toEqual([]);
     expect(paths(domestic({ reverseCharge: true }))).toEqual(['reverseCharge:inconsistent']);
+  });
+});
+
+describe('international policy (Settings → Invoicing)', () => {
+  const simple = {
+    internationalTaxRuleRequired: false,
+    exportEligibilityRequired: false,
+    lutRequired: false,
+    statutoryRateRequired: false,
+  };
+  const bare = exportLut({
+    lines: [{ profile: null }],
+    exportEligibility: null,
+    exportAuthorization: null,
+    declaration: null,
+    statutoryRate: null,
+  });
+
+  it('strict by default: a bare foreign invoice is blocked with every reason', () => {
+    expect(paths(bare)).toEqual(
+      expect.arrayContaining([
+        'lines.0.taxProfileId:required',
+        'exportEligibility:required',
+        'statutoryRateId:required',
+      ]),
+    );
+    expect(paths({ ...bare, policy: STRICT_TAX_POLICY })).toEqual(paths(bare));
+  });
+
+  it('simple policy: a foreign invoice with no Indian tax needs only the essentials', () => {
+    expect(paths({ ...bare, policy: simple })).toEqual([]);
+    // Zero-tax export rule without LUT is allowed when LUT is not required.
+    expect(paths({ ...bare, policy: simple, lines: [{ profile: LUT }] })).toEqual([]);
+    // Still a real export: recipient abroad, place of supply outside India, reporting rate.
+    expect(paths({ ...bare, policy: simple, recipientCountry: 'IN' })).toContain(
+      'clientId:domestic_recipient',
+    );
+    expect(paths({ ...bare, policy: simple, reportingRate: null })).toContain(
+      'reportingRateId:required',
+    );
+  });
+
+  it('relaxing international checks never relaxes GST invoices', () => {
+    expect(paths(domestic({ policy: simple, lines: [{ profile: null }] }))).toContain(
+      'lines.0.taxProfileId:required',
+    );
+  });
+
+  it('each switch is independent', () => {
+    const onlyLut = { ...STRICT_TAX_POLICY, lutRequired: false };
+    const r = paths({
+      ...exportLut(),
+      exportAuthorization: null,
+      declaration: null,
+      policy: onlyLut,
+    });
+    expect(r).toEqual([]);
   });
 });

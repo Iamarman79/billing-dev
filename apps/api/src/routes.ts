@@ -17,8 +17,12 @@ import { registerJobRoutes } from './jobs/routes.js';
 import type { FieldCipher } from './lib/field-cipher.js';
 import { registerPaymentRoutes } from './payments/payments.js';
 import { registerQuoteRoutes } from './quotes/quotes.js';
+import { createRecurringService, registerRecurringRoutes } from './recurring/recurring.js';
+import { registerReportRoutes } from './reports/reports.js';
 import { registerReceiptRoutes } from './payments/receipts.js';
 import { createSettingsRepository } from './settings/repository.js';
+import { registerInvoicingPolicyRoutes } from './settings/invoicing-policy.js';
+import { registerTaxRuleRoutes } from './settings/tax-rules.js';
 import { registerSettingsRoutes } from './settings/routes.js';
 
 export interface ApiRouteDeps {
@@ -46,6 +50,8 @@ export function registerApiRoutes(router: Router, ctx: RouteContext, deps: ApiRo
     repo: createSettingsRepository(pool, deps.cipher),
     logger: ctx.logger,
   });
+  registerInvoicingPolicyRoutes(router, { pool, logger: ctx.logger });
+  registerTaxRuleRoutes(router, { pool, logger: ctx.logger });
   registerDirectoryRoutes(router, {
     repo: createDirectoryRepository(pool),
     logger: ctx.logger,
@@ -53,6 +59,7 @@ export function registerApiRoutes(router: Router, ctx: RouteContext, deps: ApiRo
   });
   registerJobRoutes(router, { pool, logger: ctx.logger });
   registerDashboardRoutes(router, { pool, logger: ctx.logger });
+  registerReportRoutes(router, { pool, logger: ctx.logger });
   registerPaymentRoutes(router, { pool, logger: ctx.logger, cursorSecret: ctx.cursorSecret });
   registerReceiptRoutes(router, { pool, logger: ctx.logger });
   registerCreditRoutes(router, { pool, logger: ctx.logger, cursorSecret: ctx.cursorSecret });
@@ -62,6 +69,11 @@ export function registerApiRoutes(router: Router, ctx: RouteContext, deps: ApiRo
   registerQuoteRoutes(router, {
     pool,
     invoices: invoiceRepo,
+    logger: ctx.logger,
+    cursorSecret: ctx.cursorSecret,
+  });
+  registerRecurringRoutes(router, {
+    service: createRecurringService(pool, invoiceRepo),
     logger: ctx.logger,
     cursorSecret: ctx.cursorSecret,
   });

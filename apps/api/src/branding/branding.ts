@@ -64,25 +64,44 @@ export async function currentBranding(c: Db): Promise<Row | undefined> {
   ).rows[0];
 }
 
-/** Validates a logo data URL by content: real PNG/JPEG signature, at most 256 KB. */
-export function checkLogo(dataUrl: string): { mime: 'image/png' | 'image/jpeg'; base64: string } {
-  const m = /^data:(image\/(?:png|jpeg));base64,(.+)$/.exec(dataUrl);
+/**
+ * Validates a logo data URL by content: a static SVG of at most 256 KB.
+ * Static means no scripts, event handlers, animation, embedded HTML,
+ * external references or entity declarations. It is also only ever shown
+ * through <img>, where browsers run no script and load nothing external.
+ */
+const SVG_FORBIDDEN: readonly [RegExp, string][] = [
+  [/<!DOCTYPE|<!ENTITY/i, 'declarations'],
+  [/<\s*script/i, 'scripts'],
+  [/<\s*foreignObject/i, 'embedded HTML'],
+  [/<\s*(iframe|embed|object|html|body)\b/i, 'embedded HTML'],
+  [/<\s*(animate\w*|set)\b/i, 'animation'],
+  [/\son[a-z]+\s*=/i, 'event handlers'],
+  [/javascript:/i, 'scripts'],
+  [/@import/i, 'external styles'],
+  [/(?:xlink:)?href\s*=\s*["']\s*(?!#)/i, 'external links'],
+  [/url\(\s*["']?\s*(?!#)/i, 'external references'],
+];
+
+export function checkLogo(dataUrl: string): { mime: 'image/svg+xml'; base64: string } {
+  const m = /^data:image\/svg\+xml;base64,(.+)$/.exec(dataUrl);
   const bad = (message: string) =>
     new ApiError('VALIDATION_FAILED', {
       fields: [{ path: 'body.logoDataUrl', code: 'invalid_logo', message }],
     });
-  if (m === null) throw bad('Upload a PNG or JPEG image');
-  const mime = m[1] as 'image/png' | 'image/jpeg';
-  const bytes = Buffer.from(m[2] ?? '', 'base64');
+  if (m === null) throw bad('Upload a static SVG logo');
+  const bytes = Buffer.from(m[1] ?? '', 'base64');
   if (bytes.byteLength === 0 || bytes.byteLength > LOGO_MAX_BYTES)
     throw bad('The logo must be 256 KB or smaller');
-  const png = bytes
-    .subarray(0, 8)
-    .equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
-  const jpeg = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
-  if ((mime === 'image/png' && !png) || (mime === 'image/jpeg' && !jpeg))
-    throw bad('This file is not a valid PNG or JPEG image');
-  return { mime, base64: bytes.toString('base64') };
+  const text = bytes.toString('utf8');
+  if (
+    !/^\s*(<\?xml[^>]*>\s*)?(<!--[\s\S]*?-->\s*)*<svg[\s>]/i.test(text) ||
+    !/<\/svg>\s*$/i.test(text)
+  )
+    throw bad('This file is not a valid SVG image');
+  for (const [re, what] of SVG_FORBIDDEN)
+    if (re.test(text)) throw bad(`The logo must be a static SVG (no ${what})`);
+  return { mime: 'image/svg+xml', base64: bytes.toString('base64') };
 }
 
 const toDto = (row: Row | undefined): z.input<typeof Branding> => {
