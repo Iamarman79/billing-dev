@@ -6,6 +6,22 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added: upload your own invoice template, HTML or SVG (owner decision 2026-12-08)
+
+- Settings → Invoice template → "Your own invoice template": administrators upload an
+  `.html` or static `.svg` design with `{{placeholders}}`, preview it with sample data, and
+  use it for new invoices (or switch back to the built-in one). Starter HTML and SVG files
+  can be downloaded from the same card.
+- Templates only change the look: every amount and tax comes from the system and every
+  value is escaped. Uploads with scripts, event handlers, forms, frames, outside links,
+  images or styles, or unknown placeholders are refused, with every problem listed.
+- SVG templates are one page with fixed line slots; issuing an invoice with more lines than
+  the active SVG allows is refused before the invoice is issued.
+- Issuing freezes the active template (`customTemplateId` in the snapshot); the worker
+  renders it in the same offline, script-free browser and records it as a template version.
+- Migration `20261216090000_m04e_custom_templates` (insert-only, immutable tables). Needs
+  migration and tax-document review. LaTeX is not built yet (needs Tectonic installed).
+
 ### Changed: logos are uploaded as static SVG (owner decision 2026-12-07)
 
 - Settings → Invoice template now accepts only a static SVG logo (no PNG/JPEG). The API

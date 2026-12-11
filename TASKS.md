@@ -31,15 +31,15 @@ authorization. IMP-05 is blocked on provider accounts for real CI runs and stagi
 
 ## Sprint 2: Identity, settings & directory (E02, gate G1)
 
-**Sprint status: IMP-06, IMP-07, IMP-09 and IMP-10 implemented; IMP-08 partially implemented (templates not built). Committed as `ca395c9` on `feature/imp-06-07-identity`.** Decision D03 recorded.
+**Sprint status: IMP-06, IMP-07, IMP-09 and IMP-10 implemented; IMP-08 implemented incl. uploaded HTML/SVG invoice templates (LaTeX deferred). Committed as `ca395c9` on `feature/imp-06-07-identity`.** Decision D03 recorded.
 
-| Task   | Days | Title                                                                  | Depends on | Status                                                                                                        |
-| ------ | ---: | ---------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------- |
-| IMP-06 |    3 | M01b identity, RBAC, invitations, scopes, audit; Supabase Auth adapter | 02, 03     | **Implemented: verified locally (incl. live Supabase check), awaiting review** (auth/grants review mandatory) | [docs/progress/IMP-06](docs/progress/IMP-06/completion-report.md) |
-| IMP-07 |    3 | Login/invite/recovery, team and audit views                            | 04, 06     | **Implemented: verified locally (automated); manual sign-in test pending**                                    | [docs/progress/IMP-07](docs/progress/IMP-07/completion-report.md) |
-| IMP-08 |    3 | Versioned company settings, registrations, banks, templates, sequences | 02, 06     | **Partially implemented: verified locally; templates not built** (migration/grants review mandatory)          | [docs/progress/IMP-08](docs/progress/IMP-08/completion-report.md) |
-| IMP-09 |    3 | Client/contact/address/service/category CRUD, search, archive          | 06, 08     | **Implemented: verified locally, awaiting review**                                                            | [docs/progress/IMP-09](docs/progress/IMP-09/completion-report.md) |
-| IMP-10 |    3 | S-04/05 directory and S-17 settings forms                              | 04, 08, 09 | **Implemented: verified locally (automated); manual test pending**                                            | [docs/progress/IMP-10](docs/progress/IMP-10/completion-report.md) |
+| Task   | Days | Title                                                                  | Depends on | Status                                                                                                                                                 |
+| ------ | ---: | ---------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| IMP-06 |    3 | M01b identity, RBAC, invitations, scopes, audit; Supabase Auth adapter | 02, 03     | **Implemented: verified locally (incl. live Supabase check), awaiting review** (auth/grants review mandatory)                                          | [docs/progress/IMP-06](docs/progress/IMP-06/completion-report.md) |
+| IMP-07 |    3 | Login/invite/recovery, team and audit views                            | 04, 06     | **Implemented: verified locally (automated); manual sign-in test pending**                                                                             | [docs/progress/IMP-07](docs/progress/IMP-07/completion-report.md) |
+| IMP-08 |    3 | Versioned company settings, registrations, banks, templates, sequences | 02, 06     | **Implemented: verified locally, awaiting review; uploaded HTML/SVG templates added (LaTeX deferred)** (migration m04d/m04e + grants review mandatory) | [docs/progress/IMP-08](docs/progress/IMP-08/completion-report.md) |
+| IMP-09 |    3 | Client/contact/address/service/category CRUD, search, archive          | 06, 08     | **Implemented: verified locally, awaiting review**                                                                                                     | [docs/progress/IMP-09](docs/progress/IMP-09/completion-report.md) |
+| IMP-10 |    3 | S-04/05 directory and S-17 settings forms                              | 04, 08, 09 | **Implemented: verified locally (automated); manual test pending**                                                                                     | [docs/progress/IMP-10](docs/progress/IMP-10/completion-report.md) |
 
 ## Sprint 3: Drafts, tax & FX (E03, gate G2)
 

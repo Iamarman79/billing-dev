@@ -22,6 +22,7 @@ import { registerReportRoutes } from './reports/reports.js';
 import { registerReceiptRoutes } from './payments/receipts.js';
 import { createSettingsRepository } from './settings/repository.js';
 import { registerInvoicingPolicyRoutes } from './settings/invoicing-policy.js';
+import { registerCustomTemplateRoutes } from './settings/custom-templates.js';
 import { registerTaxRuleRoutes } from './settings/tax-rules.js';
 import { registerSettingsRoutes } from './settings/routes.js';
 
@@ -64,6 +65,7 @@ export function registerApiRoutes(router: Router, ctx: RouteContext, deps: ApiRo
   registerReceiptRoutes(router, { pool, logger: ctx.logger });
   registerCreditRoutes(router, { pool, logger: ctx.logger, cursorSecret: ctx.cursorSecret });
   registerBrandingRoutes(router, { pool, logger: ctx.logger });
+  registerCustomTemplateRoutes(router, { pool, logger: ctx.logger });
   registerDocumentRoutes(router, { pool, logger: ctx.logger, secret: ctx.cursorSecret });
   const invoiceRepo = createInvoiceRepository(pool);
   registerQuoteRoutes(router, {

@@ -905,6 +905,103 @@ describe('invoice lifecycle TX-01 (IMP-17)', () => {
       );
       expect(v.rows[0]?.version).toBe(1); // not the newer version 2
     });
+
+    it('admins upload, preview and activate their own template; issuing freezes it', async () => {
+      const HTML =
+        '<html><body><h1>{{invoice.number}}</h1>{{#each lines}}<p>{{title}} {{amount}}</p>{{/each}}<p>{{totals.total}}</p></body></html>';
+      const SVG =
+        '<svg xmlns="http://www.w3.org/2000/svg"><text>{{lines.1.amount}}</text><text>{{totals.total}}</text></svg>';
+      const post = async (path: string, payload: object, who = people.admin) =>
+        request(app)
+          .post(`/api/v1/settings/templates${path}`)
+          .set(await as(who))
+          .send(payload);
+      expectError(
+        await post('', { name: 'Mine', format: 'HTML', source: HTML }, people.accountant),
+        403,
+        'FORBIDDEN',
+      );
+      const bad = expectError(
+        await post('/preview', {
+          format: 'HTML',
+          source: `${HTML}<script>x</script>{{client.secret}}`,
+        }),
+        422,
+        'VALIDATION_FAILED',
+      );
+      expect((bad.fields as unknown as { message: string }[]).map((f) => f.message)).toEqual(
+        expect.arrayContaining(['Not allowed: scripts.', 'Unknown placeholder {{client.secret}}.']),
+      );
+      const preview = data<{ html: string }>(
+        await post('/preview', { format: 'HTML', source: HTML }),
+      );
+      expect(preview.html).toContain('PREVIEW');
+      expect(preview.html).not.toContain('{{');
+
+      const up = await post('', { name: 'Company design', format: 'HTML', source: HTML });
+      expect(up.status, JSON.stringify(up.body)).toBe(201);
+      const list = data<{ activeId: string | null; templates: { id: string; version: number }[] }>(
+        up,
+      );
+      expect(list.activeId).toBeNull(); // uploading alone changes nothing
+      const html = list.templates[0];
+      expect(html?.version).toBe(1);
+      const act1 = data<{ activeId: string }>(await post('/activate', { templateId: html?.id }));
+      expect(act1.activeId).toBe(html?.id);
+
+      const a = await approved();
+      await act('admin', a.id, 'issue', { expectedRevision: a.revision }, randomUUID());
+      const snap = await pool.query<{ t: string | null }>(
+        `SELECT payload->>'customTemplateId' AS t FROM billing.invoice_snapshots WHERE invoice_id = $1`,
+        [a.id],
+      );
+      expect(snap.rows[0]?.t).toBe(html?.id);
+
+      // An SVG with one line slot refuses an invoice with more lines, before issuing.
+      const svgList = data<{ templates: { id: string; lineSlots: number | null }[] }>(
+        await post('', { name: 'One slot', format: 'SVG', source: SVG }),
+      );
+      expect(svgList.templates[0]?.lineSlots).toBe(1);
+      await post('/activate', { templateId: svgList.templates[0]?.id });
+      const two = await request(app)
+        .post('/api/v1/invoices')
+        .set(await as(people.staff))
+        .set('Idempotency-Key', randomUUID())
+        .send({
+          clientId: ids.client,
+          registrationId: ids.registration,
+          lines: [1, 2].map((n) => ({
+            description: `Part ${String(n)}`,
+            quantity: '1',
+            unitPrice: '100',
+            taxProfileId: ids.profile,
+          })),
+        });
+      const b = data<Invoice>(two);
+      await act('staff', b.id, 'submit', { expectedRevision: b.revision });
+      const ok = data<Invoice>(
+        await act('finance', b.id, 'approve', { expectedRevision: b.revision }),
+      );
+      const refused = expectError(
+        await act('admin', b.id, 'issue', { expectedRevision: ok.revision }, randomUUID()),
+        422,
+        'VALIDATION_FAILED',
+      );
+      expect(refused.message).toMatch(/room for 1 lines/);
+      expect((await get(b.id)).state).toBe('APPROVED');
+      await post('/activate', { templateId: null });
+      const audits = await pool.query<{ action: string }>(
+        `SELECT action FROM billing.audit_logs WHERE action LIKE 'settings.template_%' ORDER BY event_at`,
+      );
+      expect(audits.rows.map((r) => r.action)).toEqual([
+        'settings.template_uploaded',
+        'settings.template_activated',
+        'settings.template_uploaded',
+        'settings.template_activated',
+        'settings.template_activated',
+      ]);
+      await expect(pool.query('DELETE FROM billing.custom_templates')).rejects.toThrow();
+    });
   });
 
   it('keeps an append-only history and audit trail', async () => {

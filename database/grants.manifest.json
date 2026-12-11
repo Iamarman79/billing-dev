@@ -1,5 +1,5 @@
 {
-  "$comment": "Expected privileges in the billing schema (IMP-02, SR-X01/X03). Integration tests fail if the database differs. Every grant added by a migration must be listed here and reviewed. IMP-06 (M01b identity): identity tables and append-only audit_logs; no DELETE is granted on any table. IMP-08/09: company, registrations, encrypted bank accounts, sequences and directory; column grants listed under `columns` (support never sees bank ciphertext). IMP-11 (M02a + early M04a): tax profiles, export authorizations, immutable exchange rates (INSERT only), invoices, documents, jobs (worker claims) and idempotency records (API only). The only DELETE grants are on invoice_items/invoice_taxes and credit_note_items/credit_note_taxes and quotation_versions/quotation_items and recurring_invoice_items, for replacing draft content; triggers refuse any change once the document leaves DRAFT. IMP-16 (M02b): approvals and events are append-only; document numbers and snapshots are never deleted (snapshots never updated); the worker may only move an invoice's lifecycle columns and a number's state when finalizing statutory registration; the API may requeue reviewed jobs (column grant). IMP-19 (M04a documents): template versions are immutable; the worker registers the version it renders with. Branding: immutable versions (insert-only). IMP-21 (M03a): payments ledger is insert-only; balance views are read-only. IMP-26 (M03b): credit notes (state-guarded), insert-only credit applications, receipts and settlements; read-only credit balance view. IMP-28 (M04b): quotations (state-guarded, never deleted); versions immutable once shared. IMP-31 (M04c): recurring schedules (state-guarded, never deleted), lines replaceable only while draft/paused, occurrences never deleted.",
+  "$comment": "Expected privileges in the billing schema (IMP-02, SR-X01/X03). Integration tests fail if the database differs. Every grant added by a migration must be listed here and reviewed. IMP-06 (M01b identity): identity tables and append-only audit_logs; no DELETE is granted on any table. IMP-08/09: company, registrations, encrypted bank accounts, sequences and directory; column grants listed under `columns` (support never sees bank ciphertext). IMP-11 (M02a + early M04a): tax profiles, export authorizations, immutable exchange rates (INSERT only), invoices, documents, jobs (worker claims) and idempotency records (API only). The only DELETE grants are on invoice_items/invoice_taxes and credit_note_items/credit_note_taxes and quotation_versions/quotation_items and recurring_invoice_items, for replacing draft content; triggers refuse any change once the document leaves DRAFT. IMP-16 (M02b): approvals and events are append-only; document numbers and snapshots are never deleted (snapshots never updated); the worker may only move an invoice's lifecycle columns and a number's state when finalizing statutory registration; the API may requeue reviewed jobs (column grant). IMP-19 (M04a documents): template versions are immutable; the worker registers the version it renders with. Branding: immutable versions (insert-only). IMP-21 (M03a): payments ledger is insert-only; balance views are read-only. IMP-26 (M03b): credit notes (state-guarded), insert-only credit applications, receipts and settlements; read-only credit balance view. IMP-28 (M04b): quotations (state-guarded, never deleted); versions immutable once shared. IMP-31 (M04c): recurring schedules (state-guarded, never deleted), lines replaceable only while draft/paused, occurrences never deleted. M04e: uploaded invoice templates and their activation log are insert-only (API); the worker reads template source.",
   "schemaUsage": ["billing_api", "billing_support", "billing_worker"],
   "relations": {
     "audit_logs": {
@@ -67,6 +67,15 @@
     },
     "currencies": {
       "billing_api": ["SELECT"],
+      "billing_support": ["SELECT"],
+      "billing_worker": ["SELECT"]
+    },
+    "custom_template_activations": {
+      "billing_api": ["INSERT", "SELECT"],
+      "billing_support": ["SELECT"]
+    },
+    "custom_templates": {
+      "billing_api": ["INSERT", "SELECT"],
       "billing_support": ["SELECT"],
       "billing_worker": ["SELECT"]
     },

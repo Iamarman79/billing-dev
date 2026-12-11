@@ -104,7 +104,7 @@ export function esc(value: string | number | null | undefined): string {
 }
 
 /** Exact formatting of a decimal string (no float conversion). */
-function money(amount: string | null, currency: string): string {
+export function money(amount: string | null, currency: string): string {
   if (amount === null) return '';
   try {
     return new Intl.NumberFormat('en-IN', {
@@ -349,7 +349,7 @@ const taxName = (code: string) => TAX_NAMES[code] ?? code;
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 /** 2026-06-22 → "22 Jun, 2026" (no time zone involved). */
-function longDate(iso: string | null): string {
+export function longDate(iso: string | null): string {
   if (iso === null) return '';
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
   if (m === null) return iso;

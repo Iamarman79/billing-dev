@@ -4,6 +4,7 @@ import {
   TEMPLATE_KEY,
   TEMPLATE_VERSION,
   bundledFontCss,
+  renderCustomTemplate,
   renderInvoiceHtml,
   templateManifest,
 } from '@billing/invoice-templates';
@@ -67,7 +68,25 @@ export function pdfHandler(deps: {
         `UPDATE billing.documents SET status = 'PROCESSING', error_code = NULL WHERE id = $1 AND status <> 'READY'`,
         [doc.id],
       );
-      const templateId = await registerTemplate(pool);
+      // An uploaded template frozen into this invoice at issue (none → built-in).
+      const customId = (src.payload as { customTemplateId?: unknown }).customTemplateId;
+      const custom =
+        typeof customId === 'string'
+          ? (
+              await pool.query<{
+                id: string;
+                version: number;
+                format: 'HTML' | 'SVG';
+                source: string;
+                content_hash: string;
+                uploaded_by: string;
+              }>('SELECT * FROM billing.custom_templates WHERE id = $1', [customId])
+            ).rows[0]
+          : undefined;
+      if (typeof customId === 'string' && custom === undefined)
+        throw permanent('NO_TEMPLATE', 'The invoice template it was issued with is missing');
+      const templateId =
+        custom === undefined ? await registerTemplate(pool) : await registerCustom(pool, custom);
       const account =
         deps.cipher !== null && typeof src.payload.bank?.accountCiphertext === 'string'
           ? deps.cipher.decrypt(src.payload.bank.accountCiphertext)
@@ -103,15 +122,27 @@ export function pdfHandler(deps: {
               showBank: row.show_bank,
             };
       fontCss ??= bundledFontCss();
-      const html = renderInvoiceHtml(src.payload, {
-        fontCss,
-        accountNumber: account,
-        einvoice:
-          src.irn === null || src.ack === null
-            ? null
-            : { irn: src.irn, acknowledgementNo: src.ack },
-        branding,
-      });
+      const einvoice =
+        src.irn === null || src.ack === null ? null : { irn: src.irn, acknowledgementNo: src.ack };
+      let html: string;
+      if (custom !== undefined) {
+        try {
+          html = renderCustomTemplate(custom.format, custom.source, src.payload, {
+            fontCss,
+            accountNumber: account,
+            logoDataUrl: branding.logoDataUrl,
+            einvoice,
+          });
+        } catch (e) {
+          throw permanent('TEMPLATE_INVALID', (e as Error).message);
+        }
+      } else
+        html = renderInvoiceHtml(src.payload, {
+          fontCss,
+          accountNumber: account,
+          einvoice,
+          branding,
+        });
       const result = await deps.renderer.render(html, src.payload.document.number);
       if (result.blockedRequests > 0)
         throw permanent('REMOTE_ASSET', 'The template tried to load a remote resource');
@@ -140,6 +171,28 @@ export function pdfHandler(deps: {
       throw error;
     }
   };
+}
+
+/** Records an uploaded template as the template version that rendered a PDF. */
+async function registerCustom(
+  pool: pg.Pool,
+  t: { version: number; content_hash: string; uploaded_by: string },
+): Promise<string> {
+  const key = `custom-${String(t.version)}`;
+  await pool.query(
+    `INSERT INTO billing.template_versions (template_key, version, asset_manifest, content_hash, renderer_version, published_by)
+     VALUES ($1, 1, '[]', $2, 'custom-template-1', $3) ON CONFLICT (template_key, version) DO NOTHING`,
+    [key, t.content_hash, t.uploaded_by],
+  );
+  const row = (
+    await pool.query<{ id: string; content_hash: string }>(
+      'SELECT id, content_hash FROM billing.template_versions WHERE template_key = $1 AND version = 1',
+      [key],
+    )
+  ).rows[0];
+  if (row === undefined || row.content_hash !== t.content_hash)
+    throw permanent('TEMPLATE_MISMATCH', 'Uploaded template does not match its registered version');
+  return row.id;
 }
 
 /** Registers (once) the template version this worker ships; refuses a changed template. */

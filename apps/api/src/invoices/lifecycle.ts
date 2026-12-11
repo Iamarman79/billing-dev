@@ -5,6 +5,7 @@ import { documentNumberProblem, formatDocumentNumber } from '@billing/validation
 import type pg from 'pg';
 import { ApiError } from '../http/api-error.js';
 import { currentBranding } from '../branding/branding.js';
+import { activeCustomTemplate } from '../settings/custom-templates.js';
 import { assertRevision, audit, withTransaction } from '../lib/db.js';
 import { canonicalJson, requestHash, runIdempotent } from '../lib/idempotency.js';
 import { financialYearOf, localDate } from '../settings/repository.js';
@@ -708,6 +709,13 @@ async function buildPayload(
   const money = (s: string) => toFixed(parseDecimal(s), ctx.currency?.minorUnits ?? 2);
   // The branding in force at issue: later design changes never alter this invoice's PDF.
   const branding = await currentBranding(c);
+  // Likewise the uploaded template in use (none: the built-in template).
+  const custom = await activeCustomTemplate(c);
+  if (custom !== undefined && custom.line_slots !== null && draft.lines.length > custom.line_slots)
+    throw new ApiError('VALIDATION_FAILED', {
+      message: `The invoice template "${custom.name}" has room for ${String(custom.line_slots)} lines; this invoice has ${String(draft.lines.length)}. Use fewer lines or switch to another template in Settings.`,
+      fields: [],
+    });
   return {
     schemaVersion: SNAPSHOT_SCHEMA_VERSION,
     invoiceId: x.id,
@@ -784,6 +792,7 @@ async function buildPayload(
     taxBreakdown: calc.taxBreakdown.map((t) => ({ ...t, amount: money(t.amount) })),
     calculation: { version: calc.calculationVersion, roundingPolicy: calc.roundingPolicy },
     brandingVersionId: branding?.id ?? null,
+    customTemplateId: custom?.id ?? null,
     fx: {
       reportingRateId: draft.reportingRateId ?? null,
       statutoryRateId: draft.statutoryRateId ?? null,

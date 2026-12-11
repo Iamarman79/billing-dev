@@ -417,3 +417,58 @@ export const TaxRule = z
     editable: z.boolean(),
   })
   .register(contracts, { id: 'TaxRule' });
+
+/** Uploaded invoice templates (Settings → Invoice template), owner decision 2026-12-08. */
+export const CUSTOM_TEMPLATE_FORMATS = ['HTML', 'SVG'] as const;
+export const CustomTemplateSourceInput = z
+  .strictObject({
+    format: z.enum(CUSTOM_TEMPLATE_FORMATS),
+    source: z
+      .string()
+      .min(1, 'The template is empty')
+      .max(524_288, 'The template must be 512 KB or smaller'),
+  })
+  .register(contracts, {
+    id: 'CustomTemplateSourceInput',
+    description: 'An HTML or static SVG invoice template with {{placeholders}}.',
+  });
+export const CustomTemplateInput = CustomTemplateSourceInput.extend({
+  name: z.string().trim().min(2, 'Give the template a name').max(80),
+}).register(contracts, {
+  id: 'CustomTemplateInput',
+  description: 'Upload a new template version.',
+});
+export const CustomTemplate = z
+  .strictObject({
+    id: z.uuid(),
+    version: z.int().min(1),
+    name: z.string(),
+    format: z.enum(CUSTOM_TEMPLATE_FORMATS),
+    lineSlots: z.int().nullable(),
+    active: z.boolean(),
+    uploadedAt: z.iso.datetime(),
+  })
+  .register(contracts, { id: 'CustomTemplate', description: 'One uploaded template version.' });
+export const CustomTemplates = z
+  .strictObject({
+    /** null: the built-in template is used. */
+    activeId: z.uuid().nullable(),
+    templates: z.array(CustomTemplate),
+  })
+  .register(contracts, {
+    id: 'CustomTemplates',
+    description: 'Uploaded templates and which one is used.',
+  });
+export const CustomTemplateSource = CustomTemplate.extend({ source: z.string() }).register(
+  contracts,
+  {
+    id: 'CustomTemplateSource',
+    description: 'An uploaded template with its text.',
+  },
+);
+export const ActivateTemplateInput = z
+  .strictObject({ templateId: z.uuid().nullable() })
+  .register(contracts, {
+    id: 'ActivateTemplateInput',
+    description: 'Use this uploaded template for new invoices (null: the built-in template).',
+  });

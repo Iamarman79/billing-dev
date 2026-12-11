@@ -24,3 +24,12 @@
    account).
 4. **Mandatory reviews:** the migration and its grants (no DELETE; column grants for
    support).
+
+## Addendum (2026-12-11): logo and uploaded invoice templates
+
+- Logos: static SVG only (migration `20261215090000_m04d_svg_logo`, commit 19b81dd).
+- Uploaded templates: admins upload HTML or SVG templates with placeholders, preview them (sandboxed, PREVIEW watermark) and activate them. Rows are immutable; activations are append-only. Each invoice freezes its template id at issue, and the worker renders it in offline Chromium with JavaScript disabled. Scripts, external URLs, event handlers and similar are rejected.
+- Migration `20261216090000_m04e_custom_templates` plus grants: **human review mandatory**.
+- LaTeX upload is deferred until installing Tectonic is approved.
+- Accountant check of a PDF from a custom template (GST content) is pending.
+- Tests: invoice-templates unit (custom.test.ts), web (uploaded-templates.test.tsx), API integration (lifecycle.test.ts). Full `pnpm ci:local` result is recorded in the commit for this change.

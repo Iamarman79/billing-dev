@@ -15,6 +15,7 @@ import { describeError, fieldErrors } from '../../lib/errors.js';
 import { useAction } from '../../lib/use-action.js';
 import { useApi } from '../../lib/use-api.js';
 import { SettingsNav } from './settings-shared.js';
+import { UploadedTemplatesCard } from './uploaded-templates-card.js';
 
 type Form = Omit<z.infer<typeof Branding>, 'version' | 'updatedAt'>;
 
@@ -46,6 +47,7 @@ export function TemplateSettingsPage() {
       {current.data !== undefined && (
         <TemplateForm key={current.data.version ?? 0} initial={current.data} />
       )}
+      <UploadedTemplatesCard />
     </>
   );
 }
